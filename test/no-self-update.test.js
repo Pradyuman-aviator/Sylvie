@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-// This began as a copy of Opensky. An updater that still followed Opensky's
+// This began as a copy of Sylvie. An updater that still followed Sylvie's
 // releases would replace it with the original.
 test("the app has no updater and no release feed", () => {
   const manifest = require("../package.json");
