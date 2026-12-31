@@ -504,6 +504,19 @@ function cost(
   );
 }
 
+// Proving that there's a person is up to the person.
+const captcha =
+  /captcha|not a robot|(?:are|you['’]?re|i['’]?m|i am) (?:a )?human|human verification/i;
+// What Sylvie leaves to people, whatever the settings or the AI say: sending,
+// submitting and tests for robots.
+const refusal = "Sylvie never presses Send or Submit. That part is yours.";
+function refused(kind, item, step) {
+  if (kind === "send" || step?.effect === "send") return true;
+  const own = command(item);
+  if (!own || content(own)) return false;
+  return captcha.test(plain(own.name) || "") || named(own.name) === "send";
+}
+
 // A video playing on this computer could say “Allow”. For money, deletion,
 // terminal commands and keys nobody knows, the voice has to say the question's
 // number too. A click that nobody can name comes with a picture instead.
@@ -513,4 +526,12 @@ function needsNumber(step, kind) {
     (kind === "unknown" && !step.action.includes("click"))
   );
 }
-module.exports = { cost, effects, named, needsNumber, terminals };
+module.exports = {
+  cost,
+  effects,
+  named,
+  needsNumber,
+  terminals,
+  refusal,
+  refused,
+};

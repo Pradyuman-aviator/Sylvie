@@ -16,7 +16,7 @@ const {
   usesReference,
 } = require("../commands");
 const { unsupported } = require("../window-only");
-const { cost, needsNumber } = require("./cost");
+const { cost, refusal, needsNumber } = require("./cost");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -230,6 +230,8 @@ class Guard {
     barWas = () => null,
     // Where the pointer was when Sylvie last looked, if the person shares it.
     mouse = () => null,
+    // Steps that are never taken, whatever the settings or the AI say.
+    refuses = () => false,
   }) {
     Object.assign(this, {
       access,
@@ -261,6 +263,7 @@ class Guard {
       lag,
       barWas,
       mouse,
+      refuses,
     });
     this.reset();
   }
@@ -859,6 +862,7 @@ class Guard {
     const near = (other) => item && Math.abs(other.y - item.y) < 300;
     const around = items.filter(near).map(({ name }) => name);
     const kind = review ? cost(step, { item, around, app }) : null;
+    if (review && this.refuses(kind, item, step)) throw Error(refusal);
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
     let allowed;
