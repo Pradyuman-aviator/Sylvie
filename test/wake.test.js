@@ -57,6 +57,13 @@ test("only “Hey Sylvie” at the beginning counts", () => {
     ["He's Sylvie, stop!", "stop!"],
     ["Hey, Solvi. What's new today?", "What's new today?"],
     ["Hey silly.", ""],
+    // The name is enough if nothing else, or a request, comes with it.
+    ["Sylvie", ""],
+    ["Selvi. Selvi.", ""],
+    ["Sovi.", ""],
+    ["Sylvie, open that job app.", "open that job app."],
+    ["Selvi, stop.", "stop."],
+    ["Sylvie any new jobs?", "any new jobs?"],
   ])
     assert.equal(afterName(text), rest, text);
   for (const text of [
@@ -67,6 +74,14 @@ test("only “Hey Sylvie” at the beginning counts", () => {
     "Sylvia called about the car",
     "I told Sylvie about it",
     "Sylvie settings",
+    "Sylvie called me yesterday.",
+    "Sylvie will come later.",
+    "Sylvia and Tom are here.",
+    "Sylvie opened the door.",
+    "Silly.",
+    "Savvy.",
+    "Survey.",
+    "Sophie.",
     "Hey Siri!",
     "Hey, how are you?",
     "Hey Sylvester, down boy",
@@ -97,6 +112,7 @@ test("only “Hey Sylvie” at the beginning counts", () => {
     assert.equal(afterHint(text), undefined, text);
   assert(onlyName("Hey Sylvie."));
   assert(onlyName("Hey, Sylvia!"));
+  assert(onlyName("Sylvie."));
   for (const text of ["Hey Sylvie, stop", "Tell Sylvie", "Sylvie settings"])
     assert(!onlyName(text), text);
 });

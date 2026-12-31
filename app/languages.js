@@ -76,9 +76,11 @@ function withoutTrailingPunctuation(text) {
 // Workflows also accept these prefixes but their values are case-sensitive.
 // How Whisper writes the name. “Sylvia” and “Silvi” are the same sound to it.
 const called = "s[iy]l+v(?:ie|y|ia|i|ey|ee|e)";
+// Said alone it often reads “Selvi” or “Sovi”.
+const heardAs = `(?:${called}|s(?:[eo]l?|u)v(?:ie?|y|ey|ee))`;
 // Whisper can write the greeting as a sentence, such as “Hey Sylvie. Scroll down.”
 const prefix = new RegExp(
-  `^(?:hey,?\\s+)?${called}(?:[,.!?]+\\s*|\\s+)(?=\\S)`,
+  `^(?:hey,?\\s+)?${heardAs}(?:[,.!?]+\\s*|\\s+)(?=\\S)`,
   "i",
 );
 function withoutCommandPrefix(input) {
@@ -87,8 +89,9 @@ function withoutCommandPrefix(input) {
     .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
     .replace(/^please,?\s+/i, "");
 }
-// What followed “Hey Sylvie”, or undefined if it didn't start with that. The
-// greeting is needed: people say “Sylvia called” about somebody else. Whisper often
+// What followed “Hey Sylvie”, or undefined if it didn't start with that. Without
+// the greeting it has to be the name alone, or a request right after it: people say
+// “Sylvia called” about somebody else. Whisper often
 // writes “Hey S” as “He's”. The near misses count only when nothing or a pause
 // follows, not in “hey silly goose”.
 const greeting = "(?:hey|hay|hei|hi|he|a|eh|ay|ok(?:ay)?)(?:['’]s)?";
@@ -96,8 +99,14 @@ const nameHeard = new RegExp(
   `^\\W*${greeting}\\W+(?:${called}(?![\\p{L}\\p{N}'’])|(?:silly|civvie|s[eo]lv(?:y|ie?))(?=\\s*(?:[,.!?]|$)))`,
   "iu",
 );
+const nameAlone = new RegExp(`^\\W*${heardAs}(?:\\W+${heardAs})*\\W*$`, "iu");
+const nameThenRequest = new RegExp(
+  `^\\W*${heardAs}\\W+(?=(?:any|are there|can you|could you|please|what(?:['’]?s)?|which|how many|open|launch|fetch|find|get|give|list|read|show|tell|check|search|look for|stop|next|skip|pursue|play|pause|close|click|scroll|type|press|copy|go to|help)(?![\\p{L}\\p{N}'’]))`,
+  "iu",
+);
 function afterName(text) {
-  const name = text.match(nameHeard)?.[0];
+  if (nameAlone.test(text)) return "";
+  const name = (text.match(nameHeard) ?? text.match(nameThenRequest))?.[0];
   if (name) return text.slice(name.length).replace(/^[\s\p{P}]+/u, "");
 }
 // Close enough for a second look, with the name as a hint: “He's so big”, “Hey,
@@ -122,7 +131,7 @@ const afterHint = (text) =>
   surelyNamed.test(text) ? afterName(text) : undefined;
 // It only says who is meant.
 const calledOnly = new RegExp(
-  `^\\W*(?:hey|hi|ok(?:ay)?)\\W+${called}\\W*$`,
+  `^\\W*(?:(?:hey|hi|ok(?:ay)?)\\W+)?${heardAs}\\W*$`,
   "i",
 );
 const onlyName = (text) => calledOnly.test(text);
