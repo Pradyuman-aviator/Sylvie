@@ -25,6 +25,8 @@ const {
   timeoutError,
 } = require("./local-services");
 const modelTimeout = 120000;
+// A small model that isn’t done by then has lost its way on somebody’s screen.
+const fewRounds = 6;
 // Reading a picture is nearly all of the wait. A small computer without a
 // graphics card can need more than a minute for one.
 const slowPicture = 30000;
@@ -375,6 +377,8 @@ class LocalVision {
       if (signal.aborted) return;
       const target = pointTarget(text, this.language, 160)?.label;
       const { studio } = this;
+      // Neither Sylvie’s own model nor one in Ollama notices that it goes in circles.
+      const small = this.here || !studio;
       const dialogue =
         !target && conversation(text, this.history, this.preferences);
       const messages =
@@ -415,7 +419,7 @@ class LocalVision {
         lastRan = false,
         retry;
       const past = [];
-      for (let i = 0; i < maxRounds; i++) {
+      for (let i = 0; i < (studio ? maxRounds : fewRounds); i++) {
         this.arm();
         this.status(dialogue ? "Thinking locally…" : "Looking…");
         if (this.here) await this.server();
@@ -572,8 +576,8 @@ class LocalVision {
         }
         // Compare full-screen coordinates, even when the model used a
         // close-up for one of the attempts. Never repeat an uncertain click.
-        const comparison = this.here && view.forComparison(checked);
-        if (this.here && stuck(past, comparison))
+        const comparison = small && view.forComparison(checked);
+        if (small && stuck(past, comparison))
           return this.answer(
             text,
             "Sylvie did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.",

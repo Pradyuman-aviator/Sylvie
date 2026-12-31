@@ -875,3 +875,35 @@ test("a model in Studio pauses after 20 rounds instead of calling it a failure",
   assert.equal(acted.length, 20);
   assert.deepEqual(errors, [longPause]);
 });
+
+test("a model in Ollama can’t go on and on, or repeat a click", async () => {
+  const run = async (step) => {
+    let asked = 0;
+    const actions = [];
+    const { client, errors, done } = setup(
+      {
+        provider: "ollama",
+        model: "test",
+        act: async (steps) => void actions.push(...steps),
+      },
+      async (url) => {
+        if (url.endsWith("/api/show")) return ok({ capabilities: ["vision"] });
+        const reply = { answer: "", steps: [step(asked++)] };
+        return ok({ message: { content: JSON.stringify(reply) }, done: true });
+      },
+    );
+    await client.ask("Get the files ready");
+    return { asked, errors, done, actions };
+  };
+  const same = await run(() => ({ action: "type", text: "a", effect: "none" }));
+  assert.equal(same.actions.length, 1);
+  assert.match(same.done[0], /can’t tell if it’s finished/);
+  const lost = await run((n) => ({
+    action: "type",
+    text: "word " + n,
+    effect: "none",
+  }));
+  assert.equal(lost.asked, 6);
+  assert.equal(lost.actions.length, 6);
+  assert.equal(lost.errors.length, 1);
+});
