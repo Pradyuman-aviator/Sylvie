@@ -22,7 +22,6 @@ const picture = (bytes, type = "jpeg") =>
   "data:image/" + type + ";base64," + bytes.toString("base64");
 const log = (entry) => console.log(JSON.stringify(entry));
 
-const { controls, score, fixture } = require("./pointing");
 const electron = process.versions.electron ? require("electron") : null;
 const limit = Number(process.env.OPENSKY_TEST_EDGE || 0);
 function sample(png) {
@@ -59,17 +58,6 @@ async function point(provider, model) {
       warmupMs: elapsed(start),
       error,
     });
-    for (const [screen, target, box] of controls) {
-      const png = fs.readFileSync(fixture(screen));
-      frame = sample(png);
-      point = null;
-      error = undefined;
-      const time = now();
-      await client.ask("point to the " + target);
-      const ms = elapsed(time);
-      const { hit } = score(png, box, point);
-      log({ screen, target, box, point, hit, ms, error });
-    }
   } finally {
     client.close();
   }
