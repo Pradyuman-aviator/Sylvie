@@ -146,3 +146,20 @@ test("a program launched after startup does not inherit API keys", () => {
     { env },
   );
 });
+
+test("a new installation uses the AI on this computer, even with keys around", () => {
+  const {
+    availableKey,
+    firstStart,
+    modelSettings,
+  } = require("../app/providers");
+  const { setOption } = require("../app/options");
+  const config = firstStart();
+  assert.equal(
+    config.provider || availableKey(config, { OPENAI_API_KEY: "x" }),
+    "ollama",
+  );
+  assert.equal(modelSettings(config, {}).ollama, "qwen3.5:4b");
+  // Settings would accept the same values.
+  for (const name of ["language", "wake"]) setOption({}, name, config[name]);
+});

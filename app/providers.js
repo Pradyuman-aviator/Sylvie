@@ -23,6 +23,10 @@ const setUpBefore = (config, platform = process.platform) =>
 // conversation sends sound and the screen away, so there it waits for a yes.
 const listensOnOpen = (config, { voiceHere, direct }) =>
   config.voice !== false && (config.autoListen ?? (voiceHere && !direct));
+// A new installation keeps everything on this computer: Ollama is the AI, and
+// nothing goes to a service until somebody chooses one. Her voice and the job
+// commands are in English.
+const firstStart = () => ({ provider: "ollama", language: "en", wake: true });
 const names = {
   openai: "OpenAI",
   google: "Google",
@@ -94,7 +98,7 @@ const defaults = {
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
   here: "qwen3-vl-2b",
-  ollama: "qwen3-vl:2b-instruct",
+  ollama: "qwen3.5:4b",
   studio: "",
   minicpm: "MiniCPM-o 4.5",
   chatgpt: "",
@@ -337,6 +341,7 @@ function routerModels(data) {
     );
 }
 module.exports = {
+  firstStart,
   takeProviderEnvironment,
   availableKey,
   modelSettings,

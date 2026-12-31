@@ -95,6 +95,7 @@ const { TrustedRouter, trustedRouterModels } = require("./trustedrouter");
 const {
   takeProviderEnvironment,
   availableKey,
+  firstStart,
   modelSettings,
   credentials,
   readKey,
@@ -4762,7 +4763,7 @@ else
       } catch {
         console.warn("Could not read preferences. Using defaults.");
       }
-    }
+    } else if (windows) config = firstStart();
     packagedWhisper();
     packagedSpeaker();
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));

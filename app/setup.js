@@ -42,10 +42,16 @@ const heights = {
   practice: 0.56,
   ready: 1,
 };
+// The local AI that Sylvie starts with needs no choice, unless somebody came
+// here to make one.
+const chooses = () =>
+  (place[step] || step) === "ai" ||
+  prefs.provider !== "ollama" ||
+  !prefs.configured;
 const path = () => [
   "welcome",
   "mic",
-  "ai",
+  ...(chooses() ? ["ai"] : []),
   ...(prefs.platform === "win32" ? [] : ["access"]),
   "shortcut",
   "practice",
