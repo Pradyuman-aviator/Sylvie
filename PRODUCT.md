@@ -1,5 +1,7 @@
 # The Opensky product guide
 
+> Written for [Opensky](https://github.com/saadkamal/opensky), which Sylvie is built on, by its author. Downloads, measurements and “I” are Opensky’s.
+
 Everything Opensky does, in one place: what each feature is for, how it behaves, the rules it has to follow, what it looks like, where it works and which files make it happen.
 
 It’s written for someone who joined today. You don’t need to know the code to follow it. If you do want the code, every feature ends with the files and tests behind it.
@@ -48,22 +50,22 @@ Each feature has the same parts, so you can jump to the one you need.
 | --- | --- |
 | The opening | What it’s for and how it works, in plain words |
 | **Rules** | What must stay true. Each rule has a short name, such as **ASK-3** |
-| **Screens** | What people see. The word below each picture is its name in the [design](design/SCREENS.md) |
+| **Screens** | What people see. The word below each picture is its name in the design |
 | **Code and tests** | Where to look when you change it |
 
 **Use the rule names.** “This breaks ASK-3” in a bug report or a review is quicker than explaining the whole thing again. A name never changes its meaning. If a rule goes away, its number isn’t used again.
 
-The pictures come from the [design prototype](design/prototype.html), which the app follows. They use sample data.
+The pictures come from the design prototype, which the app follows. They use sample data.
 
 Some topics have their own document, and this guide links to it instead of repeating it:
 
 | If you want | Read |
 | --- | --- |
-| How things should look and sound | [DESIGN.md](DESIGN.md) and [the parts they’re built from](design/COMPONENTS.md) |
-| Every single step, including what happens on “no” | [FLOWS.md](design/FLOWS.md) |
+| How things should look and sound | [DESIGN.md](DESIGN.md) and the parts they’re built from |
+| Every single step, including what happens on “no” | FLOWS.md |
 | Exactly what leaves the computer | [SECURITY.md](SECURITY.md) |
-| What we’re working on next | [ROADMAP.md](ROADMAP.md) |
-| How to run, change and package it | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| What we’re working on next | ROADMAP.md |
+| How to run, change and package it | CONTRIBUTING.md |
 
 ## Everything at a glance
 
@@ -317,7 +319,7 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 
 **Code and tests.** [ai.js](app/ai.js) lists the services and first models. [providers.js](app/providers.js) keeps the settings and keys, and [connections.js](app/connections.js) checks a key or server before it’s saved. [connector.js](app/connector.js) gets the ChatGPT program, and [on-device.js](app/on-device.js) runs the private model. Both use [download.js](app/download.js). [certificates.js](app/certificates.js) adds the certificates your system trusts, and [proxy.js](app/proxy.js) follows its proxy setting. [conversation.js](app/conversation.js) spots follow-up questions. Each service has [its own client](#the-files). Tests: [connections](test/connections.test.js), [certificates](test/certificates.test.js), [proxy](test/proxy.test.js), [provider environment](test/provider-environment.test.js), [custom gateway](test/custom-gateway.test.js), [subscription](test/subscription.test.js), [Gemini](test/gemini.test.js), [local vision](test/local-vision.test.js), [conversation](test/conversation.test.js).
 
-More: [what each one costs](docs/costs.md) · [running it all locally](docs/local.md) · [how fast they are](docs/latency.md)
+More: what each one costs · [running it all locally](docs/local.md) · [how fast they are](docs/latency.md)
 
 ## Permissions
 
@@ -461,11 +463,11 @@ If the bundled Whisper takes 300 ms or more to warm up or transcribe a clip, Ope
 
 When Small starts in English and gives another language more than half the probability, it restores the full window for the second reading. An accent or a noise can make Small name another language for English words, so in the shorter window English words stay English unless the other language is clear. A built-in command or Stop in the other language is taken at once, and so is a language your computer is set to. Otherwise English keeps its words when it has at least a fifth of the probability, or when the full window hears English. If Automatic picks English with less than half the probability and hears a literal “type” command, Opensky withholds those words and lets you try again. The speech still interrupts work in progress. The language estimate cannot tell you whether a name or number was heard correctly.
 
-**Starting without a hand.** Turn on **Settings → Voice → Start with “Hey Opensky”**, and those words open the bar and start listening. You can go straight on: “Hey Opensky, open Chrome”. The microphone stays on for this, and your computer shows its sign for that the whole time. The words are recognized by the speech program that comes with Opensky, also if an AI hears you directly afterwards. That AI then gets what you say from “Hey Opensky” on.
+**Starting without a hand.** Turn on **Settings → Voice → Start with “Hey Sylvie”**, and those words open the bar and start listening. You can go straight on: “Hey Sylvie, open Chrome”. The microphone stays on for this, and your computer shows its sign for that the whole time. The words are recognized by the speech program that comes with Opensky, also if an AI hears you directly afterwards. That AI then gets what you say from “Hey Sylvie” on.
 
 It works best after a short pause and without other people talking. With a strong accent, Opensky misses it more often. With a Bluetooth headset, music can sound worse while its microphone is on. Choose another microphone in your system’s settings then. With computer voices, Small heard the phrase 165 of 168 times and Base 162, a third of them in loud noise. Neither heard it in 1,488 other sentences, each also in two levels of noise, in 202 everyday sounds or in 70 recordings of a person’s requests. “Hey, open Skype” sounds almost the same and can open the bar too. Anybody who can be heard can use it, also a video. What they ask for then follows the same rules as anything else you say, so paying and deleting still need the number on the screen.
 
-**Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. The word for it in more than 60 languages works too, such as “¡Para!” or “停止”. So do “Stop, please”, “Hey Opensky, stop” and “Stop, stop!” (CMD-2). Opensky waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action.
+**Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. The word for it in more than 60 languages works too, such as “¡Para!” or “停止”. So do “Stop, please”, “Hey Sylvie, stop” and “Stop, stop!” (CMD-2). Opensky waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action.
 
 While Opensky works on something, “Stop” ends that work, and it keeps listening for what you want instead. Say it again to end listening. “Stop listening” does both at once. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
 
@@ -477,7 +479,7 @@ While Opensky works on something, “Stop” ends that work, and it keeps listen
 | **VOICE-2** | If speech is turned into text here and that fails, the request ends. Your sound is never sent to an AI instead. An expired local transcript or model reply can’t start an action, even if it arrives after the deadline. |
 | **VOICE-3** | Opening the bar starts listening. Hiding it, opening Settings with the mouse or the keyboard, or opening setup stops listening and sharing the screen. You can turn the first part off. |
 | **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
-| **VOICE-5** | Opening at login never turns on the microphone, unless you turned on “Hey Opensky”. |
+| **VOICE-5** | Opening at login never turns on the microphone, unless you turned on “Hey Sylvie”. |
 | **VOICE-6** | Opensky never saves your voice. |
 | **VOICE-7** | If it didn’t catch what you said, it lets you try again. It doesn’t guess. A short noise without words isn’t a request, so nothing is said about it. In Arabic, Chinese, Hindi, Japanese and Korean the speech model can hear words in a cough. So a sound without a voice is read twice there, and counts only if there are similar words both times, as in a whisper. An AI gets the words as they were recognized, and is told that one of them can be misheard. |
 | **VOICE-8** | If the microphone delivers nothing for 5 seconds, for example because it was unplugged, listening ends. A quiet room is fine. |
@@ -494,9 +496,9 @@ While Opensky works on something, “Stop” ends that work, and it keeps listen
 | **VOICE-19** | Words that Small writes only after its plain list of terms aren’t a request. When Small finds it at least 5% likely that nobody spoke, the clip must have words after the punctuated list too, or nothing was said. This check can take words away. It never adds or changes any, never holds back Stop and is never made for an answer to “Allow?”. If the check can’t be made, the request fails like any reading that failed. |
 | **VOICE-20** | A sound isn’t a request in another language. On **Automatic**, when a clip was read in English first and Whisper names another language for it, the words in that language count only if the English reading shows speech. With Small it has to have words that pass VOICE-19. With Base it mustn’t be a label that comes with at least 90% probability that nobody spoke. Stop in any language is taken at once, and an answer to “Allow?” keeps its own rules. |
 | **VOICE-21** | You can go on without a hand. If a spoken request pauses, fails or isn’t allowed, the message stays open and Opensky listens again. Say the name of one of its buttons, such as “Carry on” or “Try again”, or something new. Only the whole sentence names a button, and it does the same as a click. The name of a button is recognized on your computer and never sent to an AI. Listening doesn’t start again after you pressed Stop, took over with the keyboard or the mouse or hid the bar, without a microphone, or if a connection fails before you said anything. An AI that hears you directly gets your voice again only after a pause or a question, never after a lost connection. There you say what you want next, because it can’t press the buttons. |
-| **VOICE-22** | “Hey Opensky” is off until you turn it on. Until those words, only this computer hears you. It looks at the first 2.4 seconds after a pause, keeps nothing else and sends nothing. |
-| **VOICE-23** | The microphone doesn’t wait for “Hey Opensky” while the computer is locked or asleep, during setup or with **One window only**. A computer that’s locked never starts listening because of it. |
-| **VOICE-24** | What “Hey Opensky” started also ends by itself: after 10 seconds without a word, Opensky waits for it again. A question or a message with buttons stays open. |
+| **VOICE-22** | “Hey Sylvie” is off until you turn it on. Until those words, only this computer hears you. It looks at the first 2.4 seconds after a pause, keeps nothing else and sends nothing. |
+| **VOICE-23** | The microphone doesn’t wait for “Hey Sylvie” while the computer is locked or asleep, during setup or with **One window only**. A computer that’s locked never starts listening because of it. |
+| **VOICE-24** | What “Hey Sylvie” started also ends by itself: after 10 seconds without a word, Opensky waits for it again. A question or a message with buttons stays open. |
 
 ### Screens
 
@@ -539,7 +541,7 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 | Rule | What must stay true |
 | --- | --- |
 | **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. When Gemini Live has heard exactly “open a new tab” before the first action, it can send only the open-tab shortcut, once. The transcript alone sends no keys and the usual reviews still apply. |
-| **CMD-2** | “Hey Opensky”, “can you” and “please” are fine, but not needed. The greeting can end with a comma, a period or an exclamation mark. “Hey Opensky” turns on the microphone only if you chose that (VOICE-22). On its own it isn’t a request, so Opensky goes on listening. |
+| **CMD-2** | “Hey Sylvie”, “can you” and “please” are fine, but not needed. The greeting can end with a comma, a period or an exclamation mark. “Hey Sylvie” turns on the microphone only if you chose that (VOICE-22). On its own it isn’t a request, so Opensky goes on listening. |
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
 | **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. If a typed follow-up pauses, **Carry on** and **Try again** keep that direction and run locally. |
@@ -782,7 +784,7 @@ The number is on the screen, in the question. Each question has a new one. You n
 | **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**. |
 | **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button. |
 
-**It can still miss something.** A page can give a button a harmless name. [What it can miss](SECURITY.md#when-opensky-asks-first)
+**It can still miss something.** A page can give a button a harmless name. What it can miss
 
 ### Screens
 
@@ -964,7 +966,7 @@ When all the page tabs stay visible, save `["expect selected Page 1","click Next
 
 ## Command line
 
-`opensky-cli` runs a request from a terminal or a script, without the bar. It’s for people who automate things. For now it runs from the source code.
+`sylvie-cli` runs a request from a terminal or a script, without the bar. It’s for people who automate things. For now it runs from the source code.
 
 ```sh
 npm run cli -- "open the downloads folder"
@@ -985,7 +987,7 @@ npm run cli -- "open the downloads folder"
 
 On X11 it sends a picture of all your displays, not only the main one. There’s no voice, recording, numbers or workflows yet. Typing by an AI doesn’t work on a Mac or on Windows, and nothing that needs your approval works on Windows. [The full guide](docs/cli.md)
 
-**Code and tests.** [opensky-cli.js](bin/opensky-cli.js) starts [cli.js](app/headless/cli.js), which uses [runner.js](app/headless/runner.js), [approve.js](app/headless/approve.js), [capture.js](app/headless/capture.js), [target.js](app/headless/target.js), [remote.js](app/headless/remote.js) and [open.js](app/headless/open.js). Tests: [CLI](test/headless-cli.test.js), [runner](test/headless-runner.test.js), [approve](test/headless-approve.test.js), [capture](test/headless-capture.test.js), [remote](test/headless-remote.test.js).
+**Code and tests.** [sylvie-cli.js](bin/sylvie-cli.js) starts [cli.js](app/headless/cli.js), which uses [runner.js](app/headless/runner.js), [approve.js](app/headless/approve.js), [capture.js](app/headless/capture.js), [target.js](app/headless/target.js), [remote.js](app/headless/remote.js) and [open.js](app/headless/open.js). Tests: [CLI](test/headless-cli.test.js), [runner](test/headless-runner.test.js), [approve](test/headless-approve.test.js), [capture](test/headless-capture.test.js), [remote](test/headless-remote.test.js).
 
 ## Settings
 
@@ -996,7 +998,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | Page | What you can change | Starts as |
 | --- | --- | --- |
 | **Your AI** | The account or key, the model, the speed with ChatGPT, live conversation | What you chose in setup |
-| **Voice** | On or off, the language, who hears you, listening when the bar opens, starting with “Hey Opensky” | On, automatic, on your computer, listening, without “Hey Opensky” |
+| **Voice** | On or off, the language, who hears you, listening when the bar opens, starting with “Hey Sylvie” | On, automatic, on your computer, listening, without “Hey Sylvie” |
 | **Ask before** | [When Opensky asks](#asking-first) | Only when it matters |
 | **Access** | [Each permission](#permissions), and one test for all of them | |
 | **Shortcut** | The keys that open Opensky | Ctrl + Space |
@@ -1050,7 +1052,7 @@ If you close Settings while Opensky checks a choice in **More models**, the comm
 <tr>
 <td align="center" width="33%"><img src="design/screens/settings-window.jpg" width="280" alt="One window only"><br>One window only<br><code>settings-window</code></td>
 <td align="center" width="33%"><img src="design/screens/settings-spoken.jpg" width="280" alt="Settings by voice"><br>Settings by voice<br><code>settings-spoken</code></td>
-<td align="center" width="33%"><img src="design/screens/settings-wake.jpg" width="280" alt="Start with “Hey Opensky”"><br>Start with “Hey Opensky”<br><code>settings-wake</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-wake.jpg" width="280" alt="Start with “Hey Sylvie”"><br>Start with “Hey Sylvie”<br><code>settings-wake</code></td>
 </tr>
 </table>
 
@@ -1066,10 +1068,10 @@ The shortcut is Ctrl + Space. If that isn’t free, Opensky tries Alt + Space an
 
 | Rule | What must stay true |
 | --- | --- |
-| **HOME-1** | The menu only shows what works right now. While the microphone waits for “Hey Opensky”, the menu says so. While Opensky is busy, **Stop** is at the top. If the menu window closes or its contents crash, the next click recreates it with the current choices. A late error from the old menu can’t open another one. |
+| **HOME-1** | The menu only shows what works right now. While the microphone waits for “Hey Sylvie”, the menu says so. While Opensky is busy, **Stop** is at the top. If the menu window closes or its contents crash, the next click recreates it with the current choices. A late error from the old menu can’t open another one. |
 | **HOME-2** | If something is off, the way to fix it comes first. |
 | **HOME-3** | Back, Escape, Cancel, Close and a failed save keep the previous shortcut working. If another app takes those keys while you’re recording, Settings shows **Not set**. A check that still runs from the start never replaces the shortcut you chose meanwhile. Opensky warns you about keys already in use. A shortcut uses the letter or digit on the key, on any keyboard. On a Mac whose keyboard needs Shift for digits, such as a French one, Opensky asks for another key instead of one that would never arrive. Shift as the only modifier works with F1 through F24, so typing a capital letter won’t open the bar. |
-| **HOME-4** | Opening at login is your choice. Opensky then waits quietly: no bar, no sharing, and no microphone unless you turned on “Hey Opensky”. |
+| **HOME-4** | Opening at login is your choice. Opensky then waits quietly: no bar, no sharing, and no microphone unless you turned on “Hey Sylvie”. |
 | **HOME-5** | **Quit Opensky** really quits, including its speech and AI programs. |
 | **HOME-6** | There’s only ever one Opensky running. Opening it again brings back the bar. |
 | **HOME-7** | On Mac, **Dock** and **Both** show the full Opensky app icon at launch and after opening a window. **Menu bar** hides it. If the Dock can’t appear, the menu stays available. |
@@ -1185,7 +1187,7 @@ Opensky keeps itself up to date. Once a day it asks GitHub whether there’s a n
 </tr>
 </table>
 
-**Code and tests.** [updates.js](app/updates.js). Tests: [updates](test/updates.test.js).
+**Code and tests.** updates.js. Tests: updates.
 
 ## Languages
 
@@ -1196,7 +1198,7 @@ There are four different things here, and it helps to keep them apart.
 | The app itself: menus, setup, settings | English, Korean, Simplified Chinese and Traditional Chinese. It follows your system, and uses English for the rest |
 | Built-in commands | Full in English, more in Chinese, and [the most common phrases](app/phrases.json) in many others |
 | What you say and what the AI answers | **Settings → Voice → Language**, or automatic. It depends on the speech program and your AI |
-| The guides | The README in [74 languages](docs/languages/README.md) |
+| The guides | The README in 74 languages |
 
 ### Rules
 
@@ -1206,7 +1208,7 @@ There are four different things here, and it helps to keep them apart.
 | **LANG-2** | There’s room for text that’s 40% longer than English, and for languages that read from right to left. |
 | **LANG-3** | If the speech program doesn’t know your language, Opensky says so instead of writing nonsense. |
 
-**Code and tests.** [i18n.js](app/i18n.js) has the translations, and [languages.js](app/languages.js) the list of languages. Tests: [i18n](test/i18n.test.js), [languages](test/languages.test.js).
+**Code and tests.** [i18n.js](app/i18n.js) has the translations, and [languages.js](app/languages.js) the list of languages. Tests: [i18n](test/i18n.test.js), languages.
 
 ## Privacy and data
 
@@ -1263,7 +1265,7 @@ On Windows, a small signed program inside Opensky reads and presses other apps�
 
 The published Windows download is x64, and Windows on ARM runs it too. Speech and the private AI would be several times slower that way, so the download carries both programs for ARM as well. If a processor can’t run them, Opensky uses the x64 ones. The x64 package also keeps its second speech program for older PCs.
 
-The [Windows ARM check](.github/workflows/windows-arm.yml) builds a separate development package on Windows 11 ARM. It checks the processor type of the app, input library and both local servers before testing speech and a question about a sample picture. It does not publish an installer.
+The Windows ARM check builds a separate development package on Windows 11 ARM. It checks the processor type of the app, input library and both local servers before testing speech and a question about a sample picture. It does not publish an installer.
 
 **Linux isn’t one system.** What works depends on the desktop:
 
@@ -1338,7 +1340,7 @@ flowchart LR
 | Windows | [bar.js](app/bar.js), [settings.js](app/settings.js), [setup-window.js](app/setup-window.js), [setup.js](app/setup.js), [coach.js](app/coach.js), [helper.js](app/helper.js), [menu.js](app/menu.js), [overlay.js](app/overlay.js), [label.js](app/label.js) |
 | The bridge between windows and main | [preload.js](app/preload.js), [setup-preload.js](app/setup-preload.js), [menu-preload.js](app/menu-preload.js), [review-preload.js](app/controls/review-preload.js) |
 | Looks | [tokens.css](app/tokens.css), [ui.css](app/ui.css), [ui.js](app/ui.js), [wave.js](app/wave.js), [sky.js](app/sky.js), [examples.js](app/examples.js) |
-| Living on your computer | [presence.js](app/presence.js), [hotkey.js](app/hotkey.js), [login.js](app/login.js), [permissions.js](app/permissions.js), [updates.js](app/updates.js), [visibility.js](app/visibility.js), [bar-bounds.js](app/bar-bounds.js), [options.js](app/options.js), [trouble.js](app/trouble.js), [i18n.js](app/i18n.js) |
+| Living on your computer | [presence.js](app/presence.js), [hotkey.js](app/hotkey.js), [login.js](app/login.js), [permissions.js](app/permissions.js), updates.js, [visibility.js](app/visibility.js), [bar-bounds.js](app/bar-bounds.js), [options.js](app/options.js), [trouble.js](app/trouble.js), [i18n.js](app/i18n.js) |
 | Saving files safely | [save-file.js](app/save-file.js) |
 | Command line | Everything in [app/headless](app/headless) |
 
@@ -1363,13 +1365,13 @@ Every pull request runs these on Mac, Windows and Linux. The same job builds the
 
 What automated tests can’t tell us is how Opensky feels on a real computer: your microphone, your display, your apps. That’s why a report such as “I tried this on Windows 11 and it worked” is so useful.
 
-For a release, the Mac and Windows downloads are signed, the Mac one is also checked by Apple, and [a separate job](.github/workflows/verify-downloads.yml) downloads what was published and checks it. On the official hosted desktops, the checks compare the downloaded app code and assets with the release source and verify startup. The [release task test](scripts/test-release.sh) runs the hidden editor scenario with the downloaded speech server. Only [the maintainer](GOVERNANCE.md) publishes releases. [Every step](CONTRIBUTING.md#package-a-build)
+For a release, the Mac and Windows downloads are signed, the Mac one is also checked by Apple, and a separate job downloads what was published and checks it. On the official hosted desktops, the checks compare the downloaded app code and assets with the release source and verify startup. The [release task test](scripts/test-release.sh) runs the hidden editor scenario with the downloaded speech server. Only the maintainer publishes releases. Every step
 
 The [Windows launch check](scripts/test-windows-launch.ps1) uses a fresh temporary profile for each copy. If a helper still has a file open after the app exits, the check gives it up to five seconds to release the file. A profile that can’t be removed fails the check.
 
 ## What isn’t done yet
 
-Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the open issues](https://github.com/saadkamal/opensky/issues) have the bugs.
+Things we know about. The roadmap says what comes next, and [the open issues](https://github.com/saadkamal/opensky/issues) have the bugs.
 
 | Gap | Where |
 | --- | --- |
@@ -1384,13 +1386,13 @@ Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the o
 
 ## Your first day
 
-1. **Use it.** [Download Opensky](README.md#download), go through setup and do the three practice tasks. Then try “Show numbers”, and press Stop in the middle of something.
+1. **Use it.** Download Opensky, go through setup and do the three practice tasks. Then try “Show numbers”, and press Stop in the middle of something.
 2. **Read [what happens when you ask for something](#what-happens-when-you-ask-for-something)** and [asking first](#asking-first). Those two explain most decisions in the code.
-3. **Look through [every screen](design/SCREENS.md)**, or open [the prototype](design/prototype.html) in your browser and click around.
-4. **Run it yourself.** You need Node.js 24. [CONTRIBUTING.md](CONTRIBUTING.md#run-a-local-copy) has the commands.
+3. **Look through every screen**, or open the prototype in your browser and click around.
+4. **Run it yourself.** You need Node.js 24. CONTRIBUTING.md has the commands.
 5. **Follow one request through the code.** Start at `run` in [main.js](app/main.js) with “scroll down”, then with something only an AI can do.
 6. **Read [the security page](SECURITY.md)** before you change anything that clicks, types, asks or sends.
-7. **Pick something small.** Until 31 December 2026 we’re [focusing on fixing bugs](ANNOUNCEMENT.md), so a bug you can reproduce is the best place to start.
+7. **Pick something small.** Until 31 December 2026 we’re focusing on fixing bugs, so a bug you can reproduce is the best place to start.
 
 ## Words we use
 

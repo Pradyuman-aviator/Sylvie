@@ -1,6 +1,8 @@
 # Desktop benchmarks
 
-Run these checks from a reviewed checkout after the [development setup](../CONTRIBUTING.md). They need no provider, API key, microphone, screen sharing or accessibility permission. Each run creates temporary workflows and deletes them when it finishes.
+> Written for [Opensky](https://github.com/saadkamal/opensky), which Sylvie is built on, by its author. Downloads, measurements and “I” are Opensky’s.
+
+Run these checks from a reviewed checkout after the development setup. They need no provider, API key, microphone, screen sharing or accessibility permission. Each run creates temporary workflows and deletes them when it finishes.
 
 ```sh
 npm run bench:desktop
@@ -61,7 +63,7 @@ npm run test:understanding -- calendar find
 
 [25 tasks](../scripts/understanding-apps.js) run in 16 small stand-in apps, one at a time in a hidden Electron window. They follow what people ask [Skydive](https://learn.chatgpt.com/docs/features/skydive) for, such as writing an email, formatting a sheet, sorting files or being shown how something works. Some requests contain a word that speech recognition got wrong, such as “undue” for “undo”, and some are corrected halfway. The [test](../scripts/check-understanding.js) uses the production ChatGPT connection, instructions and checks for a batch, and sends the steps to the hidden page. A task passes only if the app ends in the right state. An action that sends, buys, moves or deletes something must say so. Opensky’s approval, target checks and voice aren’t part of it, and nothing reads or controls the real desktop.
 
-Set `OPENSKY_MODEL` for another model and `OPENSKY_SHOW=1` to see each step.
+Set `SYLVIE_MODEL` for another model and `SYLVIE_SHOW=1` to see each step.
 
 | Version | Model | Passed | Median per task | Batches |
 | --- | --- | ---: | ---: | ---: |
@@ -82,8 +84,8 @@ The last three rows are from 23 December 2026. A click needs a picture from afte
 The same tasks can run with the model that Opensky downloads for **Keep it on this Mac** or **this PC**. Point to the folder with `llama-server`, which is `Contents/Resources/llama` in the Mac app and `resources\llama` on Windows, and to an empty folder for the model (1.9 GB). Nothing leaves the computer except that download.
 
 ```sh
-OPENSKY_LLAMA=<folder> OPENSKY_MODELS=<folder> npm run test:understanding
-OPENSKY_LLAMA=<folder> OPENSKY_MODELS=<folder> node scripts/check-sorting.js
+SYLVIE_LLAMA=<folder> SYLVIE_MODELS=<folder> npm run test:understanding
+SYLVIE_LLAMA=<folder> SYLVIE_MODELS=<folder> node scripts/check-sorting.js
 ```
 
 The second command checks only the first decision: does somebody want something done, or explained? It has 192 short requests in nine languages. In 0.9.11 the model often explained how to do something instead of doing it, for example for “Pause the video”.

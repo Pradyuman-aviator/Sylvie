@@ -1,6 +1,8 @@
-[← Opensky](../README.md) · [Local commands](commands.md)
+[← Sylvie](../README.md) · [Local commands](commands.md)
 
 # Use a website in a separate window
+
+> Written for [Opensky](https://github.com/saadkamal/opensky), which Sylvie is built on, by its author. Downloads, measurements and “I” are Opensky’s.
 
 Type `open browser https://example.org/` in the bar to open a fresh Chromium window. Check the address in its title before continuing. The window has its own temporary storage and starts signed out of your usual browser accounts. The shorter command `open browser` still launches your default browser.
 

@@ -1,16 +1,18 @@
 # Command line
 
-`opensky-cli` runs Opensky requests from a terminal or a script, without the bar, overlay or Electron. It uses the same model clients, tool contract and batch validation as the app. It controls the desktop it runs on, so run it in a graphical session.
+> Written for [Opensky](https://github.com/saadkamal/opensky), which Sylvie is built on, by its author. Downloads, measurements and “I” are Opensky’s.
+
+`sylvie-cli` runs Opensky requests from a terminal or a script, without the bar, overlay or Electron. It uses the same model clients, tool contract and batch validation as the app. It controls the desktop it runs on, so run it in a graphical session.
 
 ```sh
 npm run cli -- "open the downloads folder"
-node bin/opensky-cli.js --provider ollama "what is on screen?"
+node bin/sylvie-cli.js --provider ollama "what is on screen?"
 ```
 
 Pass a request to run it once and exit. Without a request, the CLI reads one request per line from stdin and runs them in order:
 
 ```sh
-printf 'scroll down\nwhat changed?\n' | node bin/opensky-cli.js
+printf 'scroll down\nwhat changed?\n' | node bin/sylvie-cli.js
 ```
 
 | Option            | Meaning                                                   |
@@ -33,8 +35,8 @@ The CLI reads keys from the environment only. It never reads the keys saved in t
 | ------------ | --------------------------------------------------------------------------------- | ------------------------------ |
 | `openrouter` | `OPENROUTER_API_KEY`                                                              | `openai/gpt-6.1-terra`         |
 | `vercel`     | `AI_GATEWAY_API_KEY`                                                              | `openai/gpt-6.1-terra`         |
-| `custom`     | `OPENSKY_CUSTOM_BASE_URL` and, if the gateway needs one, `OPENSKY_CUSTOM_API_KEY` | none, pass `--model`           |
-| `ollama`     | none. Set `OPENSKY_OLLAMA_PORT` for a port other than 11434                       | `qwen3-vl:2b-instruct`         |
+| `custom`     | `SYLVIE_CUSTOM_BASE_URL` and, if the gateway needs one, `SYLVIE_CUSTOM_API_KEY` | none, pass `--model`           |
+| `ollama`     | none. Set `SYLVIE_OLLAMA_PORT` for a port other than 11434                        | `qwen3.5:4b`                   |
 | `chatgpt`    | none. Run `codex login` first                                                     | picked from your Codex account |
 
 Without `--provider`, the CLI uses the first provider in the table whose variable is set. Ollama and ChatGPT run only when you choose them.
@@ -51,7 +53,7 @@ Each model turn sends a screenshot to the provider you chose, along with your re
 | ------------ | ----------------------------------------------------- |
 | `openrouter` | OpenRouter and the model provider it routes to        |
 | `vercel`     | Vercel AI Gateway and the model provider it routes to |
-| `custom`     | The server at `OPENSKY_CUSTOM_BASE_URL`               |
+| `custom`     | The server at `SYLVIE_CUSTOM_BASE_URL`               |
 | `ollama`     | The Ollama server on this computer only               |
 | `chatgpt`    | OpenAI, through the Codex CLI                         |
 
@@ -104,7 +106,7 @@ The built-in `type` and `press` commands go to the window that has the keyboard 
 
 ## Output
 
-The final answer goes to stdout. Progress, actions and errors go to stderr, so `answer=$(opensky-cli "…")` captures only the answer.
+The final answer goes to stdout. Progress, actions and errors go to stderr, so `answer=$(sylvie-cli "…")` captures only the answer.
 
 With `--json`, every event is one JSON object per line on stdout:
 

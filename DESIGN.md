@@ -1,15 +1,17 @@
 # Opensky design
 
+> Written for [Opensky](https://github.com/saadkamal/opensky), which Sylvie is built on, by its author. Downloads, measurements and “I” are Opensky’s.
+
 This is how Opensky looks, reads and behaves, and why. Follow it for anything a person can see or hear. It’s written for people and coding agents alike, and `npm run check` enforces the parts a test can check.
 
 | File | What it’s for |
 | --- | --- |
 | [DESIGN.md](DESIGN.md) | The rules, the foundations and the decisions |
-| [design/FLOWS.md](design/FLOWS.md) | Every step a person can take, including when things go wrong |
-| [design/SCREENS.md](design/SCREENS.md) | A picture of every screen, with its name |
-| [design/COMPONENTS.md](design/COMPONENTS.md) | Measurements, states, behavior and accessibility of each part |
-| [design/prototype.html](design/prototype.html) | Every screen, working. Open it in a browser |
-| [design/tokens.json](design/tokens.json) | Colors, sizes, corners and timing. `npm run design` turns it into [app/tokens.css](app/tokens.css) |
+| design/FLOWS.md | Every step a person can take, including when things go wrong |
+| design/SCREENS.md | A picture of every screen, with its name |
+| design/COMPONENTS.md | Measurements, states, behavior and accessibility of each part |
+| design/prototype.html | Every screen, working. Open it in a browser |
+| design/tokens.json | Colors, sizes, corners and timing. `npm run design` turns it into [app/tokens.css](app/tokens.css) |
 
 **Where things stand.** The prototype is the design, and the app follows it on Mac and Windows. Linux uses the same windows but hasn’t been tested with them yet. [What’s built](#whats-built) lists the gaps.
 
@@ -62,7 +64,7 @@ Write as if you’re helping a friend who is good at their job and has no intere
 
 ### Color
 
-Opensky’s own surfaces are always night blue with white text, in light mode and dark mode, so they’re easy to tell apart from the window underneath. The colors below are names in [tokens.json](design/tokens.json).
+Opensky’s own surfaces are always night blue with white text, in light mode and dark mode, so they’re easy to tell apart from the window underneath. The colors below are names in tokens.json.
 
 | Use | Token |
 | --- | --- |
@@ -152,8 +154,8 @@ The system’s own prompts in the prototype only show what people will see. Neve
 
 This works the same for a person or an agent.
 
-1. **Find it.** Look in [SCREENS.md](design/SCREENS.md) for the picture and its name, then in [FLOWS.md](design/FLOWS.md) for what comes before and after.
-2. **Reuse first.** Build from [COMPONENTS.md](design/COMPONENTS.md). A new component needs a reason the existing ones don’t cover.
+1. **Find it.** Look in SCREENS.md for the picture and its name, then in FLOWS.md for what comes before and after.
+2. **Reuse first.** Build from COMPONENTS.md. A new component needs a reason the existing ones don’t cover.
 3. **Draw it in the prototype.** Edit `design/prototype.html`. For a new screen, add a line to `SCREENS`: a name, a title, one sentence on why it’s there and a function that opens it. Include the screens for “no”, “not now” and “it failed”.
 4. **Explain it.** Add the new name to FLOWS.md. If a component changed, update its entry in COMPONENTS.md.
 5. **Build the files.** Run `npm run design`, then `npm run design:screens -- <name>` to photograph it. Look at the picture.
@@ -164,13 +166,13 @@ Changing a rule or token needs its own pull request. Say what it fixes, and upda
 
 ### What the tests check
 
-[test/design.test.js](test/design.test.js) fails when:
+test/design.test.js fails when:
 
 - `app/tokens.css`, the prototype or SCREENS.md don’t match their sources
 - a screen has no picture, no reason or no place in FLOWS.md
 - a component in COMPONENTS.md no longer exists in the prototype
 - a color pair falls below its contrast, or a text size below 13 px
-- an app style file gains a raw color, text size or corner. [legacy.json](design/legacy.json) holds the number each older file may still have. It can only go down
+- an app style file gains a raw color, text size or corner. legacy.json holds the number each older file may still have. It can only go down
 
 Tests can’t judge whether a screen is clear. Reviewers do, with the rules above.
 
@@ -229,7 +231,7 @@ Checked in December 2026 against the earlier app and the first version of this p
 | Your own server on the home network | Yes | – |
 | Tray, taskbar and Dock choice | Yes | Test on Windows |
 | Pointer, box, underline and numbers | Yes | – |
-| [Cursor](design/COMPONENTS.md#cursor) and [highlight ring](design/COMPONENTS.md#highlight-ring) | No | The app uses the pointer mark for both |
+| Cursor and highlight ring | No | The app uses the pointer mark for both |
 | The helper follows the System Settings window | No | It stays at the bottom of the screen |
 | Keys encrypted on the computer | Yes | – |
 

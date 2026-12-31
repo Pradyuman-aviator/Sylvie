@@ -1,12 +1,14 @@
 # How to tell if Opensky heard you
 
+> Written for [Opensky](https://github.com/saadkamal/opensky), which Sylvie is built on, by its author. Downloads, measurements and “I” are Opensky’s.
+
 “Stop” ends a session. “Type stop” puts four letters in a text field. “Stop the video” asks for something else again. A single missing word can turn one request into another.
 
 Start with the [English voice cases](../scripts/voice-cases.js). Score the words, the action Opensky would choose and the details that action needs. Count a missed command and a wrong action separately. A transcript can have every word right and still lead to the wrong action.
 
 ## Results on Apple silicon
 
-On 27 December 2026, an Apple M3 Max with 48 GB of memory running macOS 27.2.1 and Node 24 ran the original code at [75ce63b](https://github.com/saadkamal/opensky/tree/75ce63bf75be938fd9c676ad996db527574e093e) and the revised code. Both used [whisper.cpp v1.9.6](https://github.com/ggml-org/whisper.cpp/tree/96ec4d9823e9d0211944172da35f9f29134af990), four threads, Metal and Automatic. [The aggregate reports](benchmarks/voice-commands.jsonl) include the hashes, word counts and scores by noise level and category.
+On 27 December 2026, an Apple M3 Max with 48 GB of memory running macOS 27.2.1 and Node 24 ran the original code at [75ce63b](https://github.com/saadkamal/opensky/tree/75ce63bf75be938fd9c676ad996db527574e093e) and the revised code. Both used [whisper.cpp v1.9.6](https://github.com/ggml-org/whisper.cpp/tree/96ec4d9823e9d0211944172da35f9f29134af990), four threads, Metal and Automatic. The aggregate reports include the hashes, word counts and scores by noise level and category.
 
 | English test | Original word errors | Revised word errors | Original exact | Revised exact |
 | --- | ---: | ---: | ---: | ---: |
@@ -113,7 +115,7 @@ On the 312 new clips alone, Turbo matched 106 of 168 actions, Small 99, Parakeet
 
 No pair agreed on a false action in the 264 controls. The last column uses the reference to pick the right result whenever possible. Even this hypothetical choice missed 86 actions with Parakeet and Turbo. They agreed on nine wrong payloads that differed only in case and five with changed words. Agreement on the 30 Stop requests would have retained only 28 with those two models and 27 with all three. **Never make Stop wait for a vote.** The app uses a single local recognizer. Agreement is a benchmark, with no new model or service bundled.
 
-In these separate runs the median time after supplying a clip was 45 ms for revised Small, 71 ms for Base, 105 ms for Parakeet and 253 ms for Turbo. Some runs overlapped other work. Whisper used Metal and loopback HTTP. Parakeet used four CPU threads, greedy decoding and in-process PCM conversion with [sherpa-onnx 2.0.4](https://pypi.org/project/sherpa-onnx/2.0.4/) and ONNX Runtime 1.28.2. We verified the [converted weights](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2) and pinned Whisper weights against the hashes in the [report](benchmarks/voice-commands.jsonl). These are observations on one machine. The model comparisons exclude recording, endpoint detection and task execution.
+In these separate runs the median time after supplying a clip was 45 ms for revised Small, 71 ms for Base, 105 ms for Parakeet and 253 ms for Turbo. Some runs overlapped other work. Whisper used Metal and loopback HTTP. Parakeet used four CPU threads, greedy decoding and in-process PCM conversion with [sherpa-onnx 2.0.4](https://pypi.org/project/sherpa-onnx/2.0.4/) and ONNX Runtime 1.28.2. We verified the [converted weights](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2) and pinned Whisper weights against the hashes in the report. These are observations on one machine. The model comparisons exclude recording, endpoint detection and task execution.
 
 ### What changed during testing
 
@@ -293,7 +295,7 @@ That first improvement is an optimistic estimate. A real dictionary rarely conta
 
 ```sh
 for mode in plain helpful misleading; do
-  OPENSKY_VOICE_CONTEXT="$mode" npm run bench:voice -- vendor/whisper/mac-arm64
+  SYLVIE_VOICE_CONTEXT="$mode" npm run bench:voice -- vendor/whisper/mac-arm64
 done
 ```
 
@@ -360,12 +362,12 @@ Build the helper with Node.js 24 on a Mac. This example uses Apple silicon. For 
 ```sh
 npm run whisper
 npm run bench:voice -- vendor/whisper/mac-arm64
-OPENSKY_VOICE_VALIDATION=1 npm run bench:voice -- vendor/whisper/mac-arm64
+SYLVIE_VOICE_VALIDATION=1 npm run bench:voice -- vendor/whisper/mac-arm64
 ```
 
-For a paired comparison set `OPENSKY_VOICE_CACHE` to the same empty temporary directory before the first run and reuse that directory for the second. Speech synthesis can produce different bytes on a later run, even for the same voice and phrase. Compare the `audioHash` fields for each suite. The cache holds synthetic speech only. Run each build with its own helper and command parser.
+For a paired comparison set `SYLVIE_VOICE_CACHE` to the same empty temporary directory before the first run and reuse that directory for the second. Speech synthesis can produce different bytes on a later run, even for the same voice and phrase. Compare the `audioHash` fields for each suite. The cache holds synthetic speech only. Run each build with its own helper and command parser.
 
-The [benchmark](../scripts/bench-voice.js) uses macOS speech synthesis and a private local server. It generates the speech before connecting so that slow synthesis cannot leave a connection idle between requests. It never opens a microphone, captures the screen, talks to an AI provider or runs a command it hears. It tests macOS shortcuts. The default voices are Samantha, Daniel, Karen, Rishi and Moira. The validation command runs the separate 36 requests with Tara and Samantha. Set `OPENSKY_VOICES` to a comma-separated list to change them. The default language is Automatic on an English computer. Set `OPENSKY_LANGUAGE=en` to test fixed English.
+The [benchmark](../scripts/bench-voice.js) uses macOS speech synthesis and a private local server. It generates the speech before connecting so that slow synthesis cannot leave a connection idle between requests. It never opens a microphone, captures the screen, talks to an AI provider or runs a command it hears. It tests macOS shortcuts. The default voices are Samantha, Daniel, Karen, Rishi and Moira. The validation command runs the separate 36 requests with Tara and Samantha. Set `SYLVIE_VOICES` to a comma-separated list to change them. The default language is Automatic on an English computer. Set `SYLVIE_LANGUAGE=en` to test fixed English.
 
 - Each voice reads the same requests within a set. Replay each clip in quiet and with two levels of synthetic broadband noise. Scale the speech to RMS 3,000 in signed 16-bit units and add seeded noise at RMS 500 or 900. This tests hiss. A nearby speaker or a real fan can sound quite different.
 - Cut on the clean reference before adding noise. Include 200 ms of lead-in and 120 or 260 ms of trailing audio. Reset the language guess for every request. Use the same machine, voices and model files when repeating a run. Check the audio hash before comparing scores.
@@ -380,20 +382,20 @@ The [benchmark](../scripts/bench-voice.js) uses macOS speech synthesis and a pri
 Use a temporary directory for synthetic audio. For the second run below, set `TURBO` to the path of the verified [Turbo Q5_0 weights](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1). This mode always uses generated speech.
 
 ```sh
-export OPENSKY_VOICE_CACHE="$(mktemp -d)"
-node scripts/voice-agreement.js --whisper vendor/whisper/mac-arm64 > "$OPENSKY_VOICE_CACHE/small.jsonl"
-node scripts/voice-agreement.js --whisper vendor/whisper/mac-arm64 "${TURBO:?Set TURBO to the verified local weights}" > "$OPENSKY_VOICE_CACHE/turbo.jsonl"
-node scripts/voice-agreement.js "$OPENSKY_VOICE_CACHE/small.jsonl" "$OPENSKY_VOICE_CACHE/turbo.jsonl"
+export SYLVIE_VOICE_CACHE="$(mktemp -d)"
+node scripts/voice-agreement.js --whisper vendor/whisper/mac-arm64 > "$SYLVIE_VOICE_CACHE/small.jsonl"
+node scripts/voice-agreement.js --whisper vendor/whisper/mac-arm64 "${TURBO:?Set TURBO to the verified local weights}" > "$SYLVIE_VOICE_CACHE/turbo.jsonl"
+node scripts/voice-agreement.js "$SYLVIE_VOICE_CACHE/small.jsonl" "$SYLVIE_VOICE_CACHE/turbo.jsonl"
 ```
 
 A third transcript file tests unanimity. For an independent recognizer, iterate over `paired()` from that script. Pass each `data` buffer as mono 16 kHz signed PCM16 little-endian, without the reference. Return one JSON object per line with zero-based `id`, hexadecimal SHA-256 `hash` of the PCM, recognition time `ms` and `text`. For the Parakeet comparison we replaced runs of whitespace with one space and used `cleanTranscript(text, "auto")` from [the command parser](../app/commands.js). In the aggregate report, `small` precedes the language and typing changes and `tuned` includes them. The model summaries include false actions in `wrong`. The agreement tables break them out as `falseActions`. No audio, per-clip transcripts or additional model weights are stored in the repository.
 
 ### Test separate recordings
 
-Keep recordings and references outside the checkout. The optional `OPENSKY_VOICE_SAMPLES` directory holds a `manifest.json` array such as `[{"id":"take-1","say":"Scroll down"}]` and a `pcm/take-1.pcm` file. Give each entry a unique ID using letters, digits, underscores or hyphens. Use raw signed 16-bit little-endian mono PCM at 16 kHz, up to two minutes per file. Only use recordings you have permission to test.
+Keep recordings and references outside the checkout. The optional `SYLVIE_VOICE_SAMPLES` directory holds a `manifest.json` array such as `[{"id":"take-1","say":"Scroll down"}]` and a `pcm/take-1.pcm` file. Give each entry a unique ID using letters, digits, underscores or hyphens. Use raw signed 16-bit little-endian mono PCM at 16 kHz, up to two minutes per file. Only use recordings you have permission to test.
 
 ```sh
-OPENSKY_VOICE_SAMPLES=/path/to/samples npm run bench:voice -- vendor/whisper/mac-arm64
+SYLVIE_VOICE_SAMPLES=/path/to/samples npm run bench:voice -- vendor/whisper/mac-arm64
 ```
 
-This mode uses the supplied audio unchanged. It prints aggregate word scores, timings and hashes. It never prints the reference or recognized words, even with `OPENSKY_SHOW=1`. The synthetic test can use that flag to print each case or `OPENSKY_VOICE_CACHE` to reuse generated clips from an existing directory.
+This mode uses the supplied audio unchanged. It prints aggregate word scores, timings and hashes. It never prints the reference or recognized words, even with `SYLVIE_SHOW=1`. The synthetic test can use that flag to print each case or `SYLVIE_VOICE_CACHE` to reuse generated clips from an existing directory.

@@ -1,5 +1,7 @@
 # Run Opensky locally
 
+> Written for [Opensky](https://github.com/saadkamal/opensky), which Sylvie is built on, by its author. Downloads, measurements and “I” are Opensky’s.
+
 **On a Mac or Windows PC, choose Keep it on this Mac or this PC in setup.** Opensky downloads a vision model once, 1.9 GB, and runs it together with the speech recognition that’s already included. There’s nothing else to install, no account, no API key and no charge. After that it works with the internet disconnected.
 
 On Windows the private AI runs on the processor, not the graphics card, so it needs more time than on a Mac. A PC with an ARM processor uses the same download, which includes ARM programs for both. If it seems stuck, type `open Notepad`. That runs without an AI. If it works, wait for the AI’s first answer, because loading the model takes longest.
@@ -42,7 +44,7 @@ Once you’re listening with Whisper, you can say “Stop” on its own to end w
 
 **The app includes Whisper.** There’s nothing to install or start. Opensky runs it when you first use voice and stops it when you quit. While it’s in use, your audio stays on this computer. A live conversation sends your voice to that AI instead. Check **Settings → Voice** before you speak. It shows who hears you.
 
-The rest of this section is for running your own speech server, for example to try the larger `small` model. Set `OPENSKY_WHISPER_PORT` to use it in place of the included one.
+The rest of this section is for running your own speech server, for example to try the larger `small` model. Set `SYLVIE_WHISPER_PORT` to use it in place of the included one.
 
 **If you set up Opensky on Linux in 0.9.20 or earlier**, your own server on port 8178 goes on as before while it’s running. Stop it to use the included one.
 
@@ -71,11 +73,11 @@ npm run opensky -- whisper
 
 Setup builds whisper.cpp and downloads the multilingual `base` model (148 MB). If you already have `base.en`, stop the server, update the Studio checkout and rerun setup. The English-only file stays on disk. The updated helper uses the multilingual model on the next start.
 
-Start with `base` for faster transcription, especially on a CPU. If Whisper often mishears short commands, try `small` (488 MB). In the [12-command test](benchmarks/whisper.md), `small` matched 10 shortcuts and `base` matched 8. Your microphone, language and hardware can change the result.
+Start with `base` for faster transcription, especially on a CPU. If Whisper often mishears short commands, try `small` (488 MB). In the 12-command test, `small` matched 10 shortcuts and `base` matched 8. Your microphone, language and hardware can change the result.
 
 To switch, stop the server, run `npm run setup:opensky -- whisper --small`, then restart it with `npm run opensky -- whisper`. Repeat without `--small` to switch back.
 
-Leave the server running, set `OPENSKY_WHISPER_PORT=8178` and open Opensky again. If you chose to type during setup, turn on **Settings → Voice → Voice**.
+Leave the server running, set `SYLVIE_WHISPER_PORT=8178` and open Opensky again. If you chose to type during setup, turn on **Settings → Voice → Voice**.
 
 **If you use ChatGPT, check Settings → Voice → Turn speech into text on this computer.** While it’s off, ChatGPT can receive your voice clips even with Whisper running. Set your language under **Settings → Voice → Language**, or use **Automatic**. If Whisper doesn’t know your language, type instead or use a live conversation.
 
@@ -105,7 +107,7 @@ Whisper can start on a short command during the pause at the end. If you keep ta
 
 **This can’t be chosen in the new setup.** If you connected MiniCPM Live in an earlier version, it keeps working and these steps still apply. If you’d like it back in setup, [tell us how you use it](https://github.com/saadkamal/opensky/discussions).
 
-MiniCPM-o 4.5 takes both microphone audio and images. It works on its own, without Whisper, Ollama or a second language model. MiniCPM Live answers in text. Its replies can’t click or type. You can still type [built-in commands](../README.md#local-commands) yourself.
+MiniCPM-o 4.5 takes both microphone audio and images. It works on its own, without Whisper, Ollama or a second language model. MiniCPM Live answers in text. Its replies can’t click or type. You can still type built-in commands yourself.
 
 From the Studio checkout above, run these commands.
 
@@ -122,12 +124,12 @@ Start listening and ask “What color is the button now?” as you switch window
 
 | Service | Default address | Port override in Opensky |
 | --- | --- | --- |
-| Ollama | `127.0.0.1:11434` | `OPENSKY_OLLAMA_PORT` |
-| MonstarX Studio | `127.0.0.1:8080` | `OPENSKY_STUDIO_PORT` |
-| Whisper | `127.0.0.1:8178` | `OPENSKY_WHISPER_PORT` |
-| MiniCPM | `127.0.0.1:9060` | `OPENSKY_MINICPM_PORT` |
+| Ollama | `127.0.0.1:11434` | `SYLVIE_OLLAMA_PORT` |
+| MonstarX Studio | `127.0.0.1:8080` | `SYLVIE_STUDIO_PORT` |
+| Whisper | `127.0.0.1:8178` | `SYLVIE_WHISPER_PORT` |
+| MiniCPM | `127.0.0.1:9060` | `SYLVIE_MINICPM_PORT` |
 
-If Ollama listens on port 11435, enter `http://localhost:11435/v1` under **Connect your own server**. For an existing Ollama connection from Opensky 0.8, set `$env:OPENSKY_OLLAMA_PORT = '11435'` in PowerShell, then start Opensky from that same session.
+If Ollama listens on port 11435, enter `http://localhost:11435/v1` under **Connect your own server**. For an existing Ollama connection from Opensky 0.8, set `$env:SYLVIE_OLLAMA_PORT = '11435'` in PowerShell, then start Opensky from that same session.
 
 Overrides change the client port only. Use trusted local services. Loopback keeps traffic on this computer, but other programs on it could impersonate a service. Opensky rejects redirects and requires Studio’s restricted MiniCPM build. That server uses temporary media files. An interrupted process can leave files behind. [Read the privacy notes](../SECURITY.md) before sharing a sensitive window.
 

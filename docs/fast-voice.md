@@ -1,14 +1,16 @@
 # How I got a page to scroll in 266 ms
 
+> Written for [Opensky](https://github.com/saadkamal/opensky), which Sylvie is built on, by its author. Downloads, measurements and “I” are Opensky’s.
+
 When I say “scroll down”, my computer already knows which window has focus. Sending a picture of it to a model adds a round trip. I let Whisper start transcribing the command during the pause at the end of my sentence. By the time Opensky decides I’ve stopped speaking, the words are usually ready.
 
 **266 ms** was the median time from the last voiced audio block to the first changed pixels in my test window. I had ChatGPT connected and GPT-6.1 Terra selected. **Whisper alone took 267 ms.** Neither set of scrolls called a vision model. I wouldn't buy an API key to speed up a scroll.
 
-[Choose a setup](#choose-a-setup) · [How I measured it](#how-i-measured-it) · [Run the test](#run-the-test) · [Raw timings](benchmarks/README.md)
+[Choose a setup](#choose-a-setup) · [How I measured it](#how-i-measured-it) · [Run the test](#run-the-test) · Raw timings
 
 ## Choose a setup
 
-[Opensky 0.9.22](../README.md#download) turns speech into text on your computer, with nothing else to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
+[Opensky 0.9.22](../README.md) turns speech into text on your computer, with nothing else to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
 
 <p align="center">
   <img src="screenshots/setup-ai.png" width="60%" alt="Choose your AI: ChatGPT, this computer, an API key or your own server">
@@ -16,7 +18,7 @@ When I say “scroll down”, my computer already knows which window has focus. 
 
 ### I want it to follow my screen as I talk
 
-In setup, choose **Use an API key** and paste a [Google AI Studio key](https://aistudio.google.com/apikey). It starts with **Gemini 4 Live**. Already have OpenRouter credits? Paste that key, then turn on **Live conversation** for **Gemini 3.8 Live**. Both stream microphone audio and sample the selected screen while listening, even during silence. Close private windows on that screen before you start. Press **Stop** to end sharing. [What leaves your computer](../SECURITY.md) · [API costs](costs.md)
+In setup, choose **Use an API key** and paste a [Google AI Studio key](https://aistudio.google.com/apikey). It starts with **Gemini 4 Live**. Already have OpenRouter credits? Paste that key, then turn on **Live conversation** for **Gemini 3.8 Live**. Both stream microphone audio and sample the selected screen while listening, even during silence. Close private windows on that screen before you start. Press **Stop** to end sharing. [What leaves your computer](../SECURITY.md) · API costs
 
 On Mac, Windows and X11, switching windows while listening can share another entire screen, even while you’re quiet. To keep another display private, choose a screen in **Settings → More → Screen to share until you quit** before listening. Changing the setting ends the current session.
 
@@ -52,7 +54,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Setup builds whisper.cpp and downloads the multilingual `base` weights (148 MB). The default address is `127.0.0.1:8178`. If your server uses another port, set `OPENSKY_WHISPER_PORT` for Opensky too. [More local setup help](local.md#add-voice-with-whisper)
+Setup builds whisper.cpp and downloads the multilingual `base` weights (148 MB). The default address is `127.0.0.1:8178`. If your server uses another port, set `SYLVIE_WHISPER_PORT` for Opensky too. [More local setup help](local.md#add-voice-with-whisper)
 
 ## What happens during the pause?
 
@@ -78,8 +80,8 @@ I played “Scroll down” and “Scroll up” in real time through the voice pi
 
 | Connection | First action, median | First changed pixels, median | Range | Correct |
 | --- | ---: | ---: | ---: | ---: |
-| [Whisper with ChatGPT connected](benchmarks/scroll-chatgpt.jsonl) | 260.5 ms | 266 ms | 265–269 ms | 10/10 |
-| [Whisper alone](benchmarks/scroll-local.jsonl) | 260.45 ms | 267 ms | 262–271 ms | 10/10 |
+| Whisper with ChatGPT connected | 260.5 ms | 266 ms | 265–269 ms | 10/10 |
+| Whisper alone | 260.45 ms | 267 ms | 262–271 ms | 10/10 |
 
 Both medians fall in my **200–300 ms** target range for a familiar voice shortcut. Every warm trial finished in under 300 ms. The 1 ms gap is too small to prefer one setup. The pause itself takes about 260 ms.
 
@@ -160,7 +162,7 @@ I measured this on the same Mac on 28 December 2026, also with synthetic voices 
 
 To inspect the published data without a microphone, model, key or network connection, run `npm run results` from the Opensky checkout.
 
-For a fresh run, [start Whisper](#start-whisper), then in a second terminal use the [Opensky source checkout](../README.md#build-from-source).
+For a fresh run, [start Whisper](#start-whisper), then in a second terminal use the Opensky source checkout.
 
 ```sh
 npm ci
@@ -168,6 +170,6 @@ npm run test:scroll
 npm run test:scroll -- --chatgpt
 ```
 
-The last command also needs Codex signed in with a ChatGPT account that offers `gpt-6.1-terra`. The local command needs only Whisper. On macOS the [test script](../scripts/check-scroll.js) generates the speech. On other systems set `OPENSKY_TEST_CLIPS` to a directory containing `up.pcm` and `down.pcm` with the two spoken commands. Use raw mono signed 16-bit little-endian PCM at 16 kHz, up to ten seconds per clip.
+The last command also needs Codex signed in with a ChatGPT account that offers `gpt-6.1-terra`. The local command needs only Whisper. On macOS the [test script](../scripts/check-scroll.js) generates the speech. On other systems set `SYLVIE_TEST_CLIPS` to a directory containing `up.pcm` and `down.pcm` with the two spoken commands. Use raw mono signed 16-bit little-endian PCM at 16 kHz, up to ten seconds per clip.
 
 The JSON lines report `whisperMs` when transcription starts, `actionMs` at dispatch and `paintMs` at the first matching paint, all relative to the same audio block. Look at the warm trials in both directions and count misses as well as elapsed time.

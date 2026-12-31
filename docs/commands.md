@@ -1,6 +1,8 @@
-[← Opensky](../README.md) · [Language guides](languages/README.md) · [Local voice setup](local.md#add-voice-with-whisper)
+[← Sylvie](../README.md) · Language guides · [Local voice setup](local.md#add-voice-with-whisper)
 
 # Local desktop commands
+
+> Written for [Opensky](https://github.com/saadkamal/opensky), which Sylvie is built on, by its author. The commands work the same in Sylvie. Downloads, measurements and “I” are Opensky’s.
 
 For a first test, type `label Hello` in the bar and press Enter. A label appears for a few seconds. You can do this without an account, API key or installed model.
 
@@ -13,7 +15,7 @@ reset zoom
 open downloads
 ```
 
-[Opensky 0.9.22](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
+[Opensky 0.9.22](../README.md) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
 
 ## What runs locally?
 
@@ -21,7 +23,7 @@ open downloads
 - **Voice.** When speech becomes text on your computer, Opensky checks for a built-in command before asking your AI or taking a screenshot. Try “go to the next tab” or “zoom in”. Other requests send the text and a screenshot to the AI you chose. This is how Opensky starts. If **Settings → Voice** says an AI hears you directly, your voice goes there first.
 - **Live conversation.** Google or OpenAI hears you directly and can see your screen until you stop. [Privacy details](../SECURITY.md)
 
-Spoken English can include “Hey Opensky”, “Can you”, “Could you” and “please”. For example, try “Hey Opensky, can you open Chrome?” The greeting is optional. It turns the microphone on only if you chose that under **Settings → Voice → Start with “Hey Opensky”**. For other languages, see the [exact local phrases](../app/phrases.json) or choose a [translated README](languages/README.md).
+Spoken English can include “Hey Sylvie”, “Can you”, “Could you” and “please”. For example, try “Hey Sylvie, can you open Chrome?” The greeting is optional. It turns the microphone on only if you chose that under **Settings → Voice → Start with “Hey Sylvie”**. For other languages, see the [exact local phrases](../app/phrases.json) or choose a translated README.
 
 ## Keep other windows private
 
@@ -35,7 +37,7 @@ Type or say `check my computer` to open **Settings → Access**. Choose **Check 
 
 ## Change Opensky’s settings
 
-Type or say `open your settings` or `opensky settings`. After you say it, Opensky keeps listening, so say the name of what you see: “Voice”, “Language”, “Turn on Slower mouse”, “Back” or “Close”. `open settings` opens your computer’s settings instead. Voice works here when speech is turned into text on your computer.
+Type or say `open your settings` or `sylvie settings`. After you say it, Opensky keeps listening, so say the name of what you see: “Voice”, “Language”, “Turn on Slower mouse”, “Back” or “Close”. `open settings` opens your computer’s settings instead. Voice works here when speech is turned into text on your computer.
 
 ## Use a separate browser window
 
@@ -52,7 +54,7 @@ list workflows
 delete workflow find-text
 ```
 
-With local Whisper transcription you can also say “Hey Opensky, could you run workflow find text with ferry tickets?” or “List workflows”. Use the bar to save and delete workflows. Pick a name of up to 48 letters, numbers or hyphens, starting with a letter. Spaces become hyphens. Delete a workflow before reusing its name.
+With local Whisper transcription you can also say “Hey Sylvie, could you run workflow find text with ferry tickets?” or “List workflows”. Use the bar to save and delete workflows. Pick a name of up to 48 letters, numbers or hyphens, starting with a letter. Spaces become hyphens. Delete a workflow before reusing its name.
 
 The definition is a JSON array of up to eight local commands. For typing, use a named input like `type {{query}}`. Values stay literal, even if they sound like commands. Supply one value after `with` or pass a JSON object for multiple inputs.
 
@@ -229,7 +231,7 @@ Check the field before typing again. If a list did not move, check whether you r
 
 When Opensky asks, check the app and exactly what it will click, type or send. **Allow** covers that one action. You can press it, use the keys shown or say it with the number in the question, such as “Allow 47”. Without the number, “Allow” is enough for anything but paying, deleting, running a command and a shortcut Opensky doesn’t know. The other button, **Stop** or 24 seconds without an answer cancels. Where global shortcuts work, **Esc** cancels too. After a button press it isn’t sure about, Opensky stops rather than click twice.
 
-**Settings → Ask before** has three choices. **Only when it matters** is the default for new setups. It asks before a step that could pay, send, share, delete, move or record something, or when Opensky can’t tell. **Every click and keystroke** asks before nearly everything. **Never** doesn’t ask. If you had **Every click and keystroke** before 0.9.1, the update moves you to **Only when it matters** once and tells you. Choose it again and it stays. [What it can miss](../SECURITY.md#when-opensky-asks-first)
+**Settings → Ask before** has three choices. **Only when it matters** is the default for new setups. It asks before a step that could pay, send, share, delete, move or record something, or when Opensky can’t tell. **Every click and keystroke** asks before nearly everything. **Never** doesn’t ask. If you had **Every click and keystroke** before 0.9.1, the update moves you to **Only when it matters** once and tells you. Choose it again and it stays. What it can miss
 
 Numbered selections always ask. Switching to another AI changes **Never** back to **Only when it matters**. Opensky still checks the target and pauses if you take control or an action has no visible effect.
 
@@ -239,4 +241,4 @@ For a single click, Opensky also checks whether a checkbox or switch toggled, a 
 
 When a sequence opens a Mac app or directly launches a known Windows executable, Opensky waits for that app to come forward before continuing. For folders, system links and launchers that can hand off to another program, Opensky keeps using the window and screen checks.
 
-**Settings → More → Share button names** is optional. It lets your AI choose a named control from the latest view. You won’t see it with Gemini Live from Google AI Studio, which finds buttons better without their names. For example, ask it to “Click the Search button beside the date”. Opensky checks the same control again before clicking. Your usual approval rules still apply. If the control moves or disappears, Opensky pauses. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.
+**Settings → More → Share button names** is optional. It lets your AI choose a named control from the latest view. You won’t see it with Gemini Live from Google AI Studio, which finds buttons better without their names. For example, ask it to “Click the Search button beside the date”. Opensky checks the same control again before clicking. Your usual approval rules still apply. If the control moves or disappears, Opensky pauses. Check what gets shared before turning it on.
