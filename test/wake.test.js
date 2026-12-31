@@ -5,7 +5,12 @@ const { createRequire } = require("node:module");
 const { compileFunction } = require("node:vm");
 const { EventEmitter } = require("node:events");
 const { Wake } = require("../app/wake");
-const { afterName, almostName, onlyName } = require("../app/languages");
+const {
+  afterHint,
+  afterName,
+  almostName,
+  onlyName,
+} = require("../app/languages");
 const { heardName, usePackagedWhisper } = require("../app/local-services");
 const { wave } = require("../app/speech");
 
@@ -41,33 +46,34 @@ function waiting(answers = [""]) {
   return { wake, reads, push, heard: () => heard };
 }
 
-test("only “Hey Opensky” at the beginning counts", () => {
+test("only “Hey Sylvie” at the beginning counts", () => {
   for (const [text, rest] of [
-    ["Hey Opensky", ""],
-    ["Hey, Open Sky!", ""],
-    ["hey open sky, open Chrome.", "open Chrome."],
-    ["Okay Opensky. Scroll down.", "Scroll down."],
+    ["Hey Sylvie", ""],
+    ["Hey, Sylvia!", ""],
+    ["hey silvie, open Chrome.", "open Chrome."],
+    ["Okay Sylvie. Scroll down.", "Scroll down."],
+    ["Hey Silvy any new jobs?", "any new jobs?"],
     // How it reads in a noisy room or with an accent.
-    ["They open sky, stop!", "stop!"],
-    ["He opens sky what's the weather like?", "what's the weather like?"],
-    ["He opened sky.", ""],
+    ["He's Sylvie, stop!", "stop!"],
+    ["Hey, Solvi. What's new today?", "What's new today?"],
+    ["Hey silly.", ""],
   ])
     assert.equal(afterName(text), rest, text);
   for (const text of [
     "",
-    "Hey, open Skype",
-    "Hey! Open Spotify!",
-    "Hey, open the door",
-    "Under the open sky",
-    "The open sky",
-    "Hey, look at the open sky",
-    "Open Sky Settings",
+    "Hey silly goose, come here",
+    "Hey, sell the car",
+    "Hey Sophie, how are you?",
+    "Sylvia called about the car",
+    "I told Sylvie about it",
+    "Sylvie settings",
     "Hey Siri!",
     "Hey, how are you?",
-    "The airline has an open skies agreement",
+    "Hey Sylvester, down boy",
+    "Hey Sylvie's here",
   ])
     assert.equal(afterName(text), undefined, text);
-  for (const text of ["Hey, open spy!", "Hail the Sky.", "Hey, Openski!"])
+  for (const text of ["He's so big.", "Hey, CV.", "Hacily", "Hey, Shelby."])
     assert(almostName(text), text);
   for (const text of [
     "(water splashing)",
@@ -75,11 +81,23 @@ test("only “Hey Opensky” at the beginning counts", () => {
     "Hey, how are you?",
     "Good morning",
     "Hey, open the door",
+    // With the name as a hint, Whisper turns these into “Hey Sylvie”.
+    "Hey Sophie, how are you?",
+    "Hey Shelby, come in.",
+    "Hey Stevie, turn it up.",
+    "Hey silly goose, come here.",
+    "Hey, so be it.",
+    "Hey, sell the car already.",
+    "Hey Siri, set a timer.",
+    "Hey, save me a seat.",
   ])
     assert(!almostName(text), text);
-  assert(onlyName("Hey Opensky."));
-  assert(onlyName("Hey, Open Sky!"));
-  for (const text of ["Hey Opensky, stop", "Take open sky", "Opensky settings"])
+  assert.equal(afterHint("Hey Sylvie, skip it."), "skip it.");
+  for (const text of ["Hey, Selvie.", "Hey silly.", "Sylvie"])
+    assert.equal(afterHint(text), undefined, text);
+  assert(onlyName("Hey Sylvie."));
+  assert(onlyName("Hey, Sylvia!"));
+  for (const text of ["Hey Sylvie, stop", "Tell Sylvie", "Sylvie settings"])
     assert(!onlyName(text), text);
 });
 
@@ -99,19 +117,20 @@ test("the beginning is read on this computer, and once more only if it's close",
     );
   };
   usePackagedWhisper(null);
-  assert.equal(await hear("Hey Opensky"), undefined);
+  assert.equal(await hear("Hey Sylvie"), undefined);
   assert.equal(asked.length, 0, "only with the speech program of the app");
   usePackagedWhisper({ start: async () => "http://127.0.0.1:1/secret" });
-  assert.equal(await hear(" Hey open sky, open Chrome.\n"), "open Chrome.");
+  assert.equal(await hear(" Hey silvie, open Chrome.\n"), "open Chrome.");
   assert.deepEqual(asked, [
     ["http://127.0.0.1:1/secret/inference", null, "en"],
   ]);
-  assert.equal(await hear("Hey, open spy!", "Hey Opensky."), "");
+  assert.equal(await hear("He's so big.", "Hey Sylvie."), "");
   assert.deepEqual(
     asked.map(([, prompt]) => prompt),
-    [null, "Hey Opensky."],
+    [null, "Hey Sylvie."],
   );
-  assert.equal(await hear("Hey! Open Spotify!", "Hey OpenSpotify."), undefined);
+  assert.equal(await hear("He's so busy!", "He's so busy."), undefined);
+  assert.equal(asked.length, 2);
   assert.equal(await hear("Did you see the game?"), undefined);
   assert.equal(asked.length, 1);
 });
@@ -139,7 +158,7 @@ test("a request in the same breath goes on to the bar, whole and in order", asyn
   assert.deepEqual(wake.follow(next, 24000), [next]);
 });
 
-test("“Hey Opensky” alone isn't a request, and the next words are", async () => {
+test("“Hey Sylvie” alone isn't a request, and the next words are", async () => {
   const { wake, push, heard } = waiting([""]);
   await push(100, 20);
   await push(45, 4000);
@@ -392,7 +411,7 @@ function called({ wake }, more = false) {
   wake.woken = { parts: [block(4000)], more, quiet: 0 };
 }
 
-test("“Hey Opensky” opens the bar and starts to listen, unless the computer is locked", async () => {
+test("“Hey Sylvie” opens the bar and starts to listen, unless the computer is locked", async () => {
   const free = await app();
   called(free);
   await free.awaken();
@@ -461,8 +480,8 @@ test("what it began ends by itself, and the next request needs the words again",
 test("the icon says that the microphone is on", async () => {
   const { stop, tips } = await app();
   stop();
-  assert.equal(tips.at(-1), "Opensky · Waiting for “Hey Opensky”");
+  assert.equal(tips.at(-1), "Sylvie · Waiting for “Hey Sylvie”");
   const off = await app({ config: { wake: false } });
   off.stop();
-  assert.equal(off.tips.at(-1), "Opensky");
+  assert.equal(off.tips.at(-1), "Sylvie");
 });

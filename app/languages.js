@@ -74,32 +74,58 @@ function withoutTrailingPunctuation(text) {
   return text.replace(/[。.!！?？؟۔।።]+$/u, "");
 }
 // Workflows also accept these prefixes but their values are case-sensitive.
-// Whisper can write the greeting as a sentence, such as “Hey Opensky. Scroll down.”
+// How Whisper writes the name. “Sylvia” and “Silvi” are the same sound to it.
+const called = "s[iy]l+v(?:ie|y|ia|i|ey|ee|e)";
+// Whisper can write the greeting as a sentence, such as “Hey Sylvie. Scroll down.”
+const prefix = new RegExp(
+  `^(?:hey,?\\s+)?${called}(?:[,.!?]+\\s*|\\s+)(?=\\S)`,
+  "i",
+);
 function withoutCommandPrefix(input) {
   return input
-    .replace(/^(?:hey,?\s+)?open\s*sky[,.!]?\s+/i, "")
+    .replace(prefix, "")
     .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
     .replace(/^please,?\s+/i, "");
 }
-// What followed “Hey Opensky”, or undefined if it didn't start with that. In a
-// noisy room, or with an accent, it reads as “They open sky” or “He opens sky”.
-const nameHeard =
-  /^\W*(?:t?hey|hay|hi|he|here|k|key|ok(?:ay)?|pay|say|stay|take)\W+open(?:s|ed)?[ -]?sk(?:y|ies)(?![\p{L}\p{N}])/iu;
+// What followed “Hey Sylvie”, or undefined if it didn't start with that. The
+// greeting is needed: people say “Sylvia called” about somebody else. Whisper often
+// writes “Hey S” as “He's”. The near misses count only when nothing or a pause
+// follows, not in “hey silly goose”.
+const greeting = "(?:hey|hay|hei|hi|he|a|eh|ay|ok(?:ay)?)(?:['’]s)?";
+const nameHeard = new RegExp(
+  `^\\W*${greeting}\\W+(?:${called}(?![\\p{L}\\p{N}'’])|(?:silly|civvie|s[eo]lv(?:y|ie?))(?=\\s*(?:[,.!?]|$)))`,
+  "iu",
+);
 function afterName(text) {
   const name = text.match(nameHeard)?.[0];
   if (name) return text.slice(name.length).replace(/^[\s\p{P}]+/u, "");
 }
-// Close enough for a second look: “Hey, open style”, “Hail the sky” or, from
-// somebody who says it their own way, “Hey, Openski”. A label for a sound, such
-// as “(water splashing)”, isn't.
-const almostName = (text) =>
-  /^[^\p{L}([]*(?:\p{L}{1,5}\W+)?opens?\W*[sckg5]/iu.test(text) ||
-  /^[^\p{L}([]*\p{L}[^([]{0,15}?(?:(?:\b|open)(?:s[ckpt]|5)|n\W?s[ak])/iu.test(
-    text,
-  );
+// Close enough for a second look, with the name as a hint: “He's so big”, “Hey,
+// CV” or “Hacily”. The hint turns real names and phrases that sound alike into
+// “Hey Sylvie” too, so those never get one. A label for a sound, such as “(water
+// splashing)”, isn't close either.
+const nearName = new RegExp(
+  `^[^\\p{L}([]*(?:${greeting}(?:\\s+is)?\\W+(?:[sz]|c[iyeu]|cv|she?[l']|assem|over|a bee)|(?:ha?n?|h[eiy]|p?ai|pa|re|a|i)[sc]\\p{L}*[vlbuyo]|(?:and|pay)\\W+s[oiy]\\p{L}*[vb]|h\\W?s|h\\W?lv|a\\W?cb|hey\\W+she)`,
+  "iu",
+);
+const soundsAlike = new RegExp(
+  `^\\W*(?:${greeting}(?:\\s+is)?\\W+(?:so(?:ph|f| fee| the\\s+\\p{L})|s[iy][dr]|sylves|[cs]e[ae]?li|zo|st|s[ae]y|sa[vl]|sull|silly\\s+\\p{L}|sh[ae]l(?:l|by)(?: be)?,?\\s+\\p{L}|so be it|se[ae]?l(?:l|ed)?\\s+(?:the|my|a|it)\\b)|h\\W?subit|has saved)`,
+  "iu",
+);
+const almostName = (text) => nearName.test(text) && !soundsAlike.test(text);
+// The second look has to say the name itself.
+const surelyNamed = new RegExp(
+  `^\\W*${greeting}\\W+${called}(?![\\p{L}\\p{N}'’])`,
+  "iu",
+);
+const afterHint = (text) =>
+  surelyNamed.test(text) ? afterName(text) : undefined;
 // It only says who is meant.
-const onlyName = (text) =>
-  /^\W*(?:hey|hi|ok(?:ay)?)\W+open[ -]?sky\W*$/i.test(text);
+const calledOnly = new RegExp(
+  `^\\W*(?:hey|hi|ok(?:ay)?)\\W+${called}\\W*$`,
+  "i",
+);
+const onlyName = (text) => calledOnly.test(text);
 function spoken(input) {
   const text = withoutTrailingPunctuation(input.trim().toLowerCase())
     .trim()
@@ -135,10 +161,14 @@ const spokenStop = (text) => stops.has(once(stopText(spoken(text))));
 // “Stop” ends the work first. “Stop listening” always ends listening too.
 const stopsListening = (text) =>
   spokenStop(text) && /listening|듣기|聆[听聽]/iu.test(text);
-// Opens Opensky's own settings, not the computer's. Whisper has no single way to
-// write the name, and “your settings” is what it always hears.
+// Opens Sylvie's own settings, not the computer's. “Your settings” is what
+// Whisper always hears.
+const settingsWords = new RegExp(
+  `^(?:hey )?(?:open |show )?${called}s? settings?$|^(?:open|show(?: me)?|change) your settings$|^(?:sylvie|실비) ?설정(?: ?열어(?: ?줘)?)?$|^(?:打开|打開|開啟)? ?sylvie ?的? ?(?:设置|設定)$`,
+  "u",
+);
 const settingsCommand = (text) =>
-  /^(?:hey )?(?:open |show )?open[ -]?s[kp]e?ys? settings?$|^(?:open|show(?: me)?|change) your settings$|^(?:open ?sky|오픈 ?스카이) ?설정(?: ?열어(?: ?줘)?)?$|^(?:打开|打開|開啟)? ?open ?sky ?的? ?(?:设置|設定)$/u.test(
+  settingsWords.test(
     withoutTrailingPunctuation(
       text.normalize("NFKC").toLowerCase().replace(/[’',]/g, ""),
     ).trim(),
@@ -237,6 +267,7 @@ module.exports = {
   stopsListening,
   settingsCommand,
   afterName,
+  afterHint,
   almostName,
   onlyName,
 };
