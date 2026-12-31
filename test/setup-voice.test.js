@@ -50,7 +50,6 @@ function voiceSetup(platform = "win32") {
       ...require("../app/permissions"),
       requestMicrophone: () => permission.promise,
     },
-    "./updates": { Updates: class {} },
     "./controls/platform": {
       platformAccess: () => ({ close() {}, run: async () => null }),
     },

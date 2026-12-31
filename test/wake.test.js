@@ -307,11 +307,6 @@ async function app({ config = {}, locked = false, hint = "no" } = {}) {
         }
       },
     },
-    "./updates": {
-      Updates: class {
-        shouldTell() {}
-      },
-    },
     "./controls/platform": {
       platformAccess: () => ({ close() {}, run: async () => null }),
     },

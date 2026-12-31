@@ -211,7 +211,6 @@ test("an error somebody can read as written is translated", () => {
     "AX cancelled",
     "AX late",
     "Action cancelled",
-    "Cannot reach GitHub Releases.",
     "Choose on or off.",
     "Choose true or false for start at login.",
     "Clipboard contents are unreadable",
@@ -227,17 +226,14 @@ test("an error somebody can read as written is translated", () => {
     "The X server can't tell.",
     "The X server closed the connection.",
     "The server stopped.",
-    "The update manifest does not match the release.",
     "Too slow",
     "Typing only.",
-    "Unexpected release data.",
     "Unknown Linux application",
     "Unknown local provider.",
     "Unknown local service.",
     "Unknown window.",
     "Unknown windows",
     "Unsupported character in the login path.",
-    "Update unavailable",
   ]);
   const seen = new Set();
   const missing = [];

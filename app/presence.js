@@ -16,16 +16,7 @@ const width = 250;
 
 // The entries that make sense right now, in the order people look for them:
 // what needs fixing, Stop, then everything else.
-function entries({
-  tr,
-  busy,
-  listening,
-  fix,
-  keys,
-  updates,
-  updateReady,
-  settings,
-}) {
+function entries({ tr, busy, listening, fix, keys, settings }) {
   const list = [];
   if (fix) list.push({ ...fix, fix: true });
   if (busy) list.push({ id: "stop", label: tr("Stop") });
@@ -47,11 +38,6 @@ function entries({
       label: tr("Settings…"),
       hint: mac ? "⌘ ," : "",
     });
-  if (updates)
-    list.push({
-      id: "updates",
-      label: tr(updateReady ? "Restart to update" : "Check for updates"),
-    });
   if (!list.at(-1).line) list.push({ line: true });
   list.push({ id: "quit", label: tr("Quit Opensky"), hint: mac ? "⌘ Q" : "" });
   return list;
@@ -68,7 +54,7 @@ class Presence {
       if (Number.isFinite(height)) this.place(Math.ceil(height));
     });
     // Quitting closes every window. One that refuses would keep Opensky running
-    // where nobody can see it, and no update could be installed.
+    // where nobody can see it.
     app.on("before-quit", () => (this.quitting = true));
     ipcMain.on("menu:choose", (event, id) => {
       if (event.sender !== this.menu?.webContents) return;

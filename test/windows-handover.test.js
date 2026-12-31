@@ -223,7 +223,6 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
       ...visibility,
       letGo: (...args) => visibility.letGo(...args, "win32"),
     },
-    "./updates": { Updates: class {} },
     "./codex": {
       Subscription: class {
         async ask(text) {

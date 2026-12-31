@@ -125,7 +125,6 @@ const { OnDevice } = require("./on-device");
 const { Setup } = require("./setup-window");
 const { Presence } = require("./presence");
 const { normalizeBaseUrl } = require("./gateway-url");
-const { Updates } = require("./updates");
 const { permissions, requestMicrophone, OldAccess } = require("./permissions");
 const { compact, BarBounds, trim, watchDisplays } = require("./bar-bounds");
 const {
@@ -926,46 +925,8 @@ const permissionState = () =>
     driver.gnome,
   );
 const login = new Login({ app });
-const updates = new Updates({
-  tr,
-  app,
-  shell,
-  busy: () => busy || voice,
-  beforeRestart: () => stop(),
-  // The bar asks, so the answer is one of its two buttons.
-  ask: async ({ title, text, action }) => {
-    await show();
-    confirmUpdate?.(false);
-    return new Promise((resolve) => {
-      confirmUpdate = resolve;
-      end("notice", {
-        updateRequest: ++updateSequence,
-        title,
-        text,
-        ...(action && { left: { label: tr("Later"), act: "dismiss" } }),
-        right: action
-          ? { label: action, act: "update" }
-          : { label: tr("OK"), act: "dismiss" },
-      });
-    });
-  },
-  renamed: (file) => login.repair(file),
-  // An update is waiting, or was taken back.
-  offered: () => {
-    presence?.refresh();
-    if (bar?.isVisible()) updates.offer ? tellNews() : ui("offer");
-  },
-  progress: (text, percent) => {
-    updateProgress = text;
-    if (percent !== undefined)
-      ui("update", { title: text, text: tr("You can keep working."), percent });
-    refreshSettings();
-  },
-});
-let updateProgress = "";
-// What the bar mentions when it has nothing else to say, one at a time. That it
-// asks less since the update, that it keeps itself up to date, and then each
-// update that’s waiting.
+// What the bar mentions when it has nothing else to say: that it asks less than
+// it used to.
 let quietOpen = false;
 function tellNews() {
   if (waylandOnly || !config.onboarded || setup?.active) return;
@@ -981,46 +942,6 @@ function tellNews() {
       left: { label: tr("Change"), act: "settings", page: "ask" },
       right: { label: tr("OK"), act: "dismiss" },
     });
-  if (updates.shouldTell(config.automaticUpdates))
-    return ui("offer", {
-      ...(updates.installs()
-        ? {
-            title: tr("Opensky keeps itself up to date"),
-            text: tr(
-              "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.",
-            ),
-          }
-        : {
-            title: tr("Opensky checks for updates"),
-            text: tr(
-              "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
-            ),
-          }),
-      seen: "daily:on",
-      left: { label: tr("Turn off"), act: "daily:off" },
-      right: { label: tr("Keep on"), act: "dismiss" },
-    });
-  const update = updates.offer;
-  if (!update) return;
-  const { version } = update;
-  ui("offer", {
-    ...(updates.ready
-      ? {
-          title: tr("Opensky {version} is ready", { version }),
-          text: tr("It restarts in a few seconds and keeps your settings."),
-          right: { label: tr("Restart"), act: "update:restart" },
-        }
-      : {
-          title: tr("Opensky {version} is available", { version }),
-          text: tr("This copy can’t update itself. Download the new one."),
-          right: { label: tr("View release"), act: "update:page" },
-        }),
-    close: "update:later",
-    left: { label: tr("Later"), act: "update:later" },
-  });
-}
-async function checkForUpdates() {
-  await updates.check();
 }
 function write(next) {
   // A full disk or a power cut must not cost anyone their keys or approvals.
@@ -1042,7 +963,6 @@ function change(name, value) {
     throw Error("Turn on Voice first.");
   write(next);
   if (name === "oneWindow" || name === "shareControls") request = undefined;
-  if (name === "automaticUpdates") updates.schedule(value);
   if (name === "show") applyPresence();
   if (name === "wake" && value) allowWaiting();
   // These shape a session, so the next request starts a new one.
@@ -1075,10 +995,6 @@ function settings() {
   const connection = provider();
   return {
     version: app.getVersion(),
-    packaged: app.isPackaged,
-    automaticUpdates: config.automaticUpdates !== false,
-    updatesItself: updates.installs(),
-    updateProgress,
     provider: connection,
     configured: configured(),
     model: modelSettings(config, providerEnv)[connection] || chosen,
@@ -1177,7 +1093,6 @@ setupHandler("set", (event, name, value) => {
   return change(name, value);
 });
 handle("account", (login) => account(login === true));
-handle("checkUpdates", checkForUpdates);
 handle("startAtLogin", (enabled) => {
   if (typeof enabled !== "boolean") throw Error("Choose on or off.");
   login.set(enabled);
@@ -1502,7 +1417,7 @@ handle("permissions", async (action) => {
   if (action === "mic" && windows) openMicrophone();
   if (action === "help" && linux)
     shell.openExternal(
-      "https://github.com/saadkamal/opensky/blob/main/docs/linux.md",
+      "https://github.com/Pradyuman-aviator/Sylvie/blob/main/docs/linux.md",
     );
   return permissionState();
 });
@@ -1623,8 +1538,6 @@ function presenceState() {
     keys: labels(shortcut),
     busy: busy || reviewing(),
     listening: waylandOnly || config.voice === false ? undefined : voice,
-    updates: !waylandOnly,
-    updateReady: !!updates.ready,
     settings: !waylandOnly,
     text: tr(waits() ? "Waiting for “Hey Opensky”" : "Ready"),
   };
@@ -1652,7 +1565,6 @@ function applyPresence() {
 function choose(id) {
   if (id === "stop") return stop();
   if (id === "quit") return app.quit();
-  if (id === "updates") return checkForUpdates();
   if (id === "setup") return open();
   if (id === "access") return setup.open("access");
   if (id === "mic") return openMicrophone();
@@ -3884,7 +3796,7 @@ const links = {
   deepseek: "https://platform.deepseek.com/api_keys",
   trustedrouter: "https://trustedrouter.com/console/api-keys",
   voiceGuide:
-    "https://github.com/saadkamal/opensky/blob/main/docs/local.md#add-voice-with-whisper",
+    "https://github.com/Pradyuman-aviator/Sylvie/blob/main/docs/local.md#add-voice-with-whisper",
 };
 handle("getKey", (id) => {
   if (Object.hasOwn(links, id)) return shell.openExternal(links[id]);
@@ -4397,31 +4309,12 @@ ipcMain.on("command", (event, input, editor) => {
   return run(input, request.number);
 });
 // Buttons in the bar only name a step. They never carry a request or approve.
-let confirmUpdate;
-let updateSequence = 0;
-ipcMain.on("next", (event, act, updateRequest) => {
+ipcMain.on("next", (event, act) => {
   if (event.sender !== bar?.webContents || typeof act !== "string") return;
   offers = [];
-  if (act === "dismiss") unfinished = null;
-  if (act === "update" || act === "dismiss") {
-    if (updateRequest !== updateSequence) return;
-    const answer = confirmUpdate;
-    confirmUpdate = null;
-    return answer?.(act === "update");
-  }
+  if (act === "dismiss") return void (unfinished = null);
   if (waylandOnly) return;
   if (act === "asks:seen") return write({ ...config, asksLess: true });
-  if (act === "daily:on") {
-    // The message is on screen, so checks can start. Seeing an old one must
-    // not undo a choice made in Settings since.
-    if (typeof config.automaticUpdates !== "boolean")
-      change("automaticUpdates", true);
-    return;
-  }
-  if (act === "daily:off") return void change("automaticUpdates", false);
-  if (act === "update:later") return updates.later();
-  if (act === "update:page") return updates.page();
-  if (act === "update:restart") return updates.restart();
   if (act === "practice" || act === "practice:last") {
     if (
       event.senderFrame === bar.webContents.mainFrame &&
@@ -4641,7 +4534,6 @@ function cleanup() {
   clearTimeout(clearMarks);
   clearTimeout(settleTimer);
   wake.stop();
-  updates.close();
   driver.close?.();
   closeLabelWorker();
   live?.close();
@@ -4823,7 +4715,6 @@ else
       powerMonitor.on(event, () => goAway(false));
     // A computer that wakes up is usually still locked.
     powerMonitor.on("resume", () => goAway(screenLocked()));
-    if (!waylandOnly) updates.schedule(config.automaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a
     // login start; a later Dock click still opens the bar.
     app.on("activate", (_, visible) => {

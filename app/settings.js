@@ -678,10 +678,10 @@ const pages = {
           prefs.shareControls,
           attempt((on) => set("shareControls", on)),
         ),
-      section("updates", tr("Updates"), ""),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),
       ),
+      row("Opensky " + prefs.version, "", ""),
     ];
   },
   commands() {
@@ -737,25 +737,6 @@ const pages = {
       ),
     ];
   },
-  updates() {
-    return [
-      row("Opensky " + prefs.version, prefs.updateProgress, ""),
-      prefs.packaged &&
-        toggles(
-          tr(prefs.updatesItself ? "Update automatically" : "Check every day"),
-          "",
-          prefs.automaticUpdates,
-          attempt((on) => set("automaticUpdates", on)),
-        ),
-      two(
-        btn(
-          "sec",
-          tr("Check now"),
-          quietly(() => sky.invoke("checkUpdates")),
-        ),
-      ),
-    ];
-  },
 };
 const titles = {
   ai: ["Your AI", "main"],
@@ -770,7 +751,6 @@ const titles = {
   more: ["More", "main"],
   commands: ["What you can say", "more"],
   instructions: ["Instructions", "more"],
-  updates: ["Updates", "more"],
 };
 
 let recording;

@@ -60,29 +60,6 @@ const korean = {
     "중지할 때까지 음성과 화면이 {service}(으)로 전송됩니다. 요금이 발생할 수 있습니다.",
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "{computer}에 암호화되어 저장됩니다. Google로만 전송됩니다. 무료 요금제에서는 Google이 전송된 내용을 제품 개선에 사용할 수 있습니다.",
-  "Checking for updates…": "업데이트 확인 중…",
-  "Opensky is up to date": "Opensky가 최신 버전입니다",
-  "You’re running {version}. No newer compatible download is available.":
-    "현재 버전은 {version}입니다. 호환되는 새 버전이 없습니다.",
-  "Opensky {version} is available":
-    "Opensky {version}을(를) 사용할 수 있습니다",
-  "Current version {version}. Download the update now? You’ll choose when to restart.":
-    "현재 버전은 {version}입니다. 지금 업데이트를 다운로드할까요? 다시 시작할 시점은 직접 정할 수 있습니다.",
-  "Current version {version}. Open the release page to update this installation manually.":
-    "현재 버전은 {version}입니다. 릴리스 페이지를 열어 직접 업데이트하세요.",
-  "Update downloaded": "업데이트 다운로드 완료",
-  "Stop what Opensky is doing, then check for updates again to restart.":
-    "Opensky의 작업을 중지한 뒤 업데이트를 다시 확인하여 재시작하세요.",
-  "Opensky {version} is ready": "Opensky {version}이(가) 준비되었습니다",
-  "A session is active": "작업이 진행 중입니다",
-  "Stop the session before restarting.":
-    "다시 시작하기 전에 작업을 중지하세요.",
-  "Couldn’t complete the update": "업데이트를 완료할 수 없습니다",
-  "Check your connection or download a release from GitHub.":
-    "인터넷 연결을 확인하거나 GitHub에서 릴리스를 다운로드하세요.",
-  "Download update": "업데이트 다운로드",
-  "View release": "릴리스 보기",
-  "View releases": "릴리스 보기",
   "ChatGPT isn’t connected yet": "ChatGPT가 아직 연결되지 않았습니다",
   "Nothing has changed. You can try again or choose another way.":
     "변경된 것은 없습니다. 다시 시도하거나 다른 방법을 선택하세요.",
@@ -239,10 +216,6 @@ const korean = {
   "Opensky couldn’t confirm the result. It stopped to avoid a second click.":
     "Opensky가 결과를 확인하지 못했습니다. 두 번 클릭하지 않도록 멈췄습니다.",
   "Look again": "다시 보기",
-  "Getting Opensky {version}": "Opensky {version} 받는 중",
-  "It restarts in a few seconds and keeps your settings.":
-    "몇 초 안에 다시 시작되며 설정은 유지됩니다.",
-  Restart: "다시 시작",
   "Setup isn’t finished": "설정이 끝나지 않았습니다",
   "Some access is off": "일부 권한이 꺼져 있습니다",
   "Moving the mouse": "마우스 이동 중",
@@ -474,8 +447,6 @@ const korean = {
   "Paused. You took over.": "일시 정지됨. 직접 조작하셨습니다.",
   Paused: "일시 정지됨",
   "Carry on": "계속하기",
-  Later: "나중에",
-  "You can keep working.": "계속 작업하셔도 됩니다.",
   "Opensky asks again": "Opensky가 다시 확인을 요청합니다",
   "Opensky asks less now": "Opensky가 이제 덜 묻습니다",
   "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
@@ -505,7 +476,6 @@ const korean = {
   "Ask Opensky": "Opensky에게 요청",
   "Stop listening": "듣기 중지",
   "Settings…": "설정…",
-  "Check for updates": "업데이트 확인",
   "this Mac": "이 Mac",
   "this PC": "이 PC",
   "this computer": "이 컴퓨터",
@@ -692,7 +662,6 @@ const korean = {
   "Share button names": "버튼 이름 공유",
   "Helps your AI find things. Names can include private text.":
     "AI가 항목을 찾는 데 도움이 됩니다. 이름에 개인 정보가 포함될 수 있습니다.",
-  Updates: "업데이트",
   "Set up again": "다시 설정하기",
   "These happen right away, without your AI.": "AI 없이 바로 실행됩니다.",
   "For example: use metric units, and keep emails short.":
@@ -700,20 +669,6 @@ const korean = {
   "Sent to {service} with your requests. Don’t put passwords here.":
     "요청과 함께 {service}(으)로 전송됩니다. 비밀번호는 입력하지 마세요.",
   Save: "저장",
-  "Check every day": "매일 확인",
-  "Opensky keeps itself up to date": "Opensky가 스스로 최신 상태를 유지합니다",
-  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
-    "하루에 한 번 GitHub에서 새 버전을 받아 종료할 때 설치합니다. GitHub에는 인터넷 주소만 보이고, 말하거나 하는 일은 전달되지 않습니다.",
-  "This copy can’t update itself. Download the new one.":
-    "이 앱은 스스로 업데이트할 수 없습니다. 새 버전을 다운로드하세요.",
-  "Update automatically": "자동으로 업데이트",
-  "Restart to update": "다시 시작하여 업데이트",
-  "Opensky checks for updates": "Opensky가 업데이트를 확인합니다",
-  "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
-    "하루에 한 번 GitHub에 새 버전이 있는지 확인합니다. GitHub에는 인터넷 주소만 보이고, 말하거나 하는 일은 전달되지 않습니다.",
-  "Keep on": "계속 켜 두기",
-  "Turn off": "끄기",
-  "Check now": "지금 확인",
   "switching keyboards": "키보드 전환",
   "Hold Control, Option or Command and press another key with it.":
     "Control, Option 또는 Command를 누른 채 다른 키를 함께 누르세요.",
@@ -1183,8 +1138,6 @@ const simplifiedChinese = {
     "在你停止之前，声音和屏幕会持续发送给 {service}。可能会产生费用。",
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "在{computer}上加密保存。只会发送给 Google。使用免费版时，Google 可能会用你发送的内容改进其产品。",
-  "Stop what Opensky is doing, then check for updates again to restart.":
-    "请先停止 Opensky 的操作，然后再次检查更新以重新启动。",
   "ChatGPT isn’t connected yet": "ChatGPT 尚未连接",
   "Nothing has changed. You can try again or choose another way.":
     "没有任何更改。你可以重试或选择其他方式。",
@@ -1330,10 +1283,6 @@ const simplifiedChinese = {
   "Opensky couldn’t confirm the result. It stopped to avoid a second click.":
     "Opensky 无法确认结果。为避免重复点按，它已停止。",
   "Look again": "再看一次",
-  "Getting Opensky {version}": "正在下载 Opensky {version}",
-  "It restarts in a few seconds and keeps your settings.":
-    "几秒内会重新启动，并保留你的设置。",
-  Restart: "重新启动",
   "Setup isn’t finished": "设置尚未完成",
   "Some access is off": "部分权限未打开",
   "Moving the mouse": "正在移动鼠标",
@@ -1552,7 +1501,6 @@ const simplifiedChinese = {
   "Paused. You took over.": "已暂停。你接管了操作。",
   Paused: "已暂停",
   "Carry on": "继续",
-  "You can keep working.": "你可以继续工作。",
   "Opensky asks again": "Opensky 会重新询问",
   "Opensky asks less now": "Opensky 现在会少问一些",
   "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
@@ -1578,7 +1526,6 @@ const simplifiedChinese = {
   "Ask Opensky": "询问 Opensky",
   "Stop listening": "停止聆听",
   "Settings…": "设置…",
-  "Check for updates": "检查更新",
   "this Mac": "这台 Mac",
   "this PC": "这台电脑",
   "this computer": "这台电脑",
@@ -1752,7 +1699,6 @@ const simplifiedChinese = {
   "Share button names": "共享按钮名称",
   "Helps your AI find things. Names can include private text.":
     "帮助 AI 找到内容。名称可能包含私人文字。",
-  Updates: "更新",
   "Set up again": "重新设置",
   "These happen right away, without your AI.": "这些会立即执行，无需 AI。",
   "For example: use metric units, and keep emails short.":
@@ -1760,20 +1706,6 @@ const simplifiedChinese = {
   "Sent to {service} with your requests. Don’t put passwords here.":
     "会随你的请求发送给 {service}。请勿填写密码。",
   Save: "保存",
-  "Check every day": "每天检查",
-  "Opensky keeps itself up to date": "Opensky 会自动保持最新",
-  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
-    "每天从 GitHub 获取一次新版本，并在你退出时安装。GitHub 能看到你的网络地址，但看不到你说了什么或做了什么。",
-  "This copy can’t update itself. Download the new one.":
-    "这个副本无法自行更新。请下载新版本。",
-  "Update automatically": "自动更新",
-  "Restart to update": "重新启动以更新",
-  "Opensky checks for updates": "Opensky 会检查更新",
-  "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
-    "每天向 GitHub 询问一次是否有新版本。GitHub 能看到你的网络地址，但看不到你说了什么或做了什么。",
-  "Keep on": "保持开启",
-  "Turn off": "关闭",
-  "Check now": "立即检查",
   "switching keyboards": "切换输入法",
   "Hold Control, Option or Command and press another key with it.":
     "按住 Control、Option 或 Command，再按另一个键。",
@@ -2048,29 +1980,7 @@ const simplifiedChinese = {
 
   "Paused · You took control": "已暂停 · 你已接管操作",
 
-  Later: "稍后",
   OK: "确定",
-  "Checking for updates…": "正在检查更新…",
-  "Opensky is up to date": "Opensky 已是最新版本",
-  "You’re running {version}. No newer compatible download is available.":
-    "当前版本为 {version}，没有可用的兼容更新。",
-  "Opensky {version} is available": "Opensky {version} 已发布",
-  "Current version {version}. Download the update now? You’ll choose when to restart.":
-    "当前版本为 {version}。现在下载更新吗？你可以自行选择重启时间。",
-  "Current version {version}. Open the release page to update this installation manually.":
-    "当前版本为 {version}。请打开发行页面手动更新。",
-  "Download update": "下载更新",
-  "View release": "查看版本",
-  "Update downloaded": "更新已下载",
-
-  "Opensky {version} is ready": "Opensky {version} 已准备就绪",
-
-  "A session is active": "会话正在进行中",
-  "Stop the session before restarting.": "请先停止会话，再重启。",
-  "Couldn’t complete the update": "无法完成更新",
-  "Check your connection or download a release from GitHub.":
-    "请检查网络连接，或从 GitHub 下载发布版本。",
-  "View releases": "查看所有版本",
 
   "Unknown connection.": "未知的连接方式。",
   "Use a locally installed model.": "请使用本机已安装的模型。",
@@ -2259,8 +2169,6 @@ const traditionalChinese = {
     "在你停止之前，聲音和螢幕會持續傳送給 {service}。可能會產生費用。",
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "在{computer}上加密儲存。只會傳送給 Google。使用免費版時，Google 可能會用你傳送的內容改進其產品。",
-  "Stop what Opensky is doing, then check for updates again to restart.":
-    "請先停止 Opensky 的操作，然後再次檢查更新以重新啟動。",
   "ChatGPT isn’t connected yet": "ChatGPT 尚未連接",
   "Nothing has changed. You can try again or choose another way.":
     "沒有任何變更。你可以重試或選擇其他方式。",
@@ -2406,10 +2314,6 @@ const traditionalChinese = {
   "Opensky couldn’t confirm the result. It stopped to avoid a second click.":
     "Opensky 無法確認結果。為避免重複點按，它已停止。",
   "Look again": "再看一次",
-  "Getting Opensky {version}": "正在下載 Opensky {version}",
-  "It restarts in a few seconds and keeps your settings.":
-    "幾秒內會重新啟動，並保留你的設定。",
-  Restart: "重新啟動",
   "Setup isn’t finished": "設定尚未完成",
   "Some access is off": "部分權限未開啟",
   "Moving the mouse": "正在移動滑鼠",
@@ -2628,7 +2532,6 @@ const traditionalChinese = {
   "Paused. You took over.": "已暫停。你接手了操作。",
   Paused: "已暫停",
   "Carry on": "繼續",
-  "You can keep working.": "你可以繼續工作。",
   "Opensky asks again": "Opensky 會重新詢問",
   "Opensky asks less now": "Opensky 現在會少問一些",
   "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
@@ -2654,7 +2557,6 @@ const traditionalChinese = {
   "Ask Opensky": "詢問 Opensky",
   "Stop listening": "停止聆聽",
   "Settings…": "設定…",
-  "Check for updates": "檢查更新",
   "this Mac": "這台 Mac",
   "this PC": "這台電腦",
   "this computer": "這台電腦",
@@ -2829,7 +2731,6 @@ const traditionalChinese = {
   "Share button names": "分享按鈕名稱",
   "Helps your AI find things. Names can include private text.":
     "協助 AI 找到內容。名稱可能包含私人內容。",
-  Updates: "更新",
   "Set up again": "重新設定",
   "These happen right away, without your AI.": "這些會立即執行，不需 AI。",
   "For example: use metric units, and keep emails short.":
@@ -2837,20 +2738,6 @@ const traditionalChinese = {
   "Sent to {service} with your requests. Don’t put passwords here.":
     "會隨你的請求傳送給 {service}。請勿在此輸入密碼。",
   Save: "儲存",
-  "Check every day": "每天檢查",
-  "Opensky keeps itself up to date": "Opensky 會自動保持最新",
-  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
-    "每天從 GitHub 取得一次新版本，並在你結束 Opensky 時安裝。GitHub 能看到你的 IP 位址，但看不到你說了什麼或做了什麼。",
-  "This copy can’t update itself. Download the new one.":
-    "這個副本無法自行更新。請下載新版本。",
-  "Update automatically": "自動更新",
-  "Restart to update": "重新啟動以更新",
-  "Opensky checks for updates": "Opensky 會檢查更新",
-  "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
-    "每天向 GitHub 詢問一次是否有新版本。GitHub 能看到你的 IP 位址，但看不到你說了什麼或做了什麼。",
-  "Keep on": "保持開啟",
-  "Turn off": "關閉",
-  "Check now": "立即檢查",
   "switching keyboards": "切換輸入法",
   "Hold Control, Option or Command and press another key with it.":
     "按住 Control、Option 或 Command，再按另一個鍵。",
@@ -3125,29 +3012,7 @@ const traditionalChinese = {
 
   "Paused · You took control": "已暫停 · 你已接手操作",
 
-  Later: "稍後",
   OK: "確定",
-  "Checking for updates…": "正在檢查更新…",
-  "Opensky is up to date": "Opensky 已是最新版本",
-  "You’re running {version}. No newer compatible download is available.":
-    "目前版本為 {version}，沒有可用的相容更新。",
-  "Opensky {version} is available": "Opensky {version} 已推出",
-  "Current version {version}. Download the update now? You’ll choose when to restart.":
-    "目前版本為 {version}。要立即下載更新嗎？你可以自行選擇重新啟動的時間。",
-  "Current version {version}. Open the release page to update this installation manually.":
-    "目前版本為 {version}。請開啟版本發布頁面手動更新。",
-  "Download update": "下載更新",
-  "View release": "檢視版本",
-  "Update downloaded": "更新已下載",
-
-  "Opensky {version} is ready": "Opensky {version} 已準備就緒",
-
-  "A session is active": "工作階段正在進行中",
-  "Stop the session before restarting.": "請先停止工作階段，再重新啟動。",
-  "Couldn’t complete the update": "無法完成更新",
-  "Check your connection or download a release from GitHub.":
-    "請檢查網路連線，或從 GitHub 下載發行版本。",
-  "View releases": "檢視所有版本",
 
   "Unknown connection.": "未知的連線方式。",
   "Use a locally installed model.": "請使用本機已安裝的模型。",

@@ -69,7 +69,6 @@ function session(initial = {}, env = {}, file) {
         if (codex.download) throw codex.download;
       },
     },
-    "./updates": { Updates: class {} },
     "./controls/platform": { platformAccess: () => ({ close() {} }) },
     "./connections": {
       ...require("../app/connections"),

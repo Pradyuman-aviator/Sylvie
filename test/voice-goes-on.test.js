@@ -63,7 +63,6 @@ async function talk({ direct = false } = {}) {
         }
       },
     },
-    "./updates": { Updates: class {} },
     "./controls/platform": {
       platformAccess: () => ({ close() {}, run: async () => null }),
     },

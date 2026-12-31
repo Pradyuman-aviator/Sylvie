@@ -23,9 +23,7 @@
     "bench:voice": "node scripts/bench-voice.js",
     "smoke:browser": "node scripts/run-window.js browser-smoke",
     "smoke": "node scripts/start.js scripts/smoke.js",
-    "check": "prettier --check app scripts test design/*.html design/*.json package.json && node --test",
-    "design": "node scripts/design.js",
-    "design:screens": "node scripts/start.js scripts/design-screens.js",
+    "check": "prettier --check app scripts test package.json && node --test",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
     "dist:linux": "npm run whisper && electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
@@ -35,13 +33,8 @@
     "test:voice": "node scripts/check-voice.js",
     "test:understanding": "node scripts/start.js scripts/check-understanding.js",
     "test:scroll": "node scripts/start.js scripts/check-scroll.js",
-    "results": "node scripts/results.js",
-    "post": "node scripts/post.js",
     "verify:mac": "bash scripts/verify-mac.sh",
-    "assets": "node scripts/assets.js && node scripts/start.js scripts/covers.js",
-    "demo-previews": "node scripts/start.js scripts/demo-previews.js",
-    "screenshots": "node scripts/start.js scripts/screenshots.js",
-    "costs": "node scripts/costs.js"
+    "assets": "node scripts/assets.js"
   },
   "build": {
     "appId": "app.opensky.desktop",
@@ -51,13 +44,7 @@
       "!node_modules/@tesseract.js-data/eng/4.0.0/**"
     ],
     "npmRebuild": false,
-    "publish": {
-      "provider": "generic",
-      "url": "https://github.com/saadkamal/opensky/releases/latest/download/",
-      "publisherName": [
-        "Monstar Lab Pte Ltd"
-      ]
-    },
+    "publish": null,
     "mac": {
       "extraResources": [
         {
@@ -209,7 +196,6 @@
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
-    "electron-updater": "6.8.11",
     "koffi": "^3.5.0",
     "tesseract-wasm": "0.11.0",
     "ws": "^8.23.2"
@@ -217,11 +203,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/saadkamal/opensky.git"
+    "url": "git+https://github.com/Pradyuman-aviator/Sylvie.git"
   },
-  "homepage": "https://github.com/saadkamal/opensky",
+  "homepage": "https://github.com/Pradyuman-aviator/Sylvie",
   "bugs": {
-    "url": "https://github.com/saadkamal/opensky/issues"
+    "url": "https://github.com/Pradyuman-aviator/Sylvie/issues"
   },
   "engines": {
     "node": ">=22.13.0"

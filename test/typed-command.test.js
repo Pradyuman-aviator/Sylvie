@@ -71,11 +71,6 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       getMediaAccessStatus: () => "granted",
     },
   });
-  stub("../app/updates", {
-    Updates: class {
-      installs() {}
-    },
-  });
   // The fixture uses one unscaled monitor unless it provides native geometry.
   driver.cursorPixels ??= cursor;
   driver.monitorPixels ??= (rect) => rect;

@@ -170,20 +170,13 @@ function show(next, text = "") {
   else if ($("sheet").dataset.kind !== "notice") announce(tr("Listening"));
   refresh();
 }
-let updateRequest,
-  // The button of a pause that Enter in the empty bar presses.
-  carryOn,
-  // The buttons of the open message, in order.
-  buttons = [],
-  // Whether somebody just said the name of one.
-  named = false;
-function answerUpdate(action = "dismiss") {
-  if (updateRequest === undefined) return;
-  sky.send("next", action, updateRequest);
-  updateRequest = undefined;
-}
+// The button of a pause that Enter in the empty bar presses.
+let carryOn;
+// The buttons of the open message, in order.
+let buttons = [];
+// Whether somebody just said the name of one.
+let named = false;
 function closeSheet() {
-  answerUpdate();
   carryOn = undefined;
   buttons = [];
   $("sheet").hidden = true;
@@ -192,7 +185,6 @@ function closeSheet() {
 }
 function openSheet(kind, ...nodes) {
   // A replacement can arrive without first closing the old sheet.
-  answerUpdate();
   carryOn = undefined;
   if (!$("settings").hidden) closeSettings();
   $("sheet").replaceChildren(...nodes.filter(Boolean));
@@ -297,26 +289,14 @@ function showReply(text) {
 }
 // A problem or a decision. The main process sends the words and names the
 // action behind each button. Nothing here can approve anything.
-function notice({
-  title,
-  text,
-  left,
-  right,
-  progress,
-  updateRequest: request,
-}) {
+function notice({ title, text, left, right, progress }) {
   // The microphone can still be on, for example to name one of the buttons.
   mode = voice ? "listening" : "idle";
   said = "";
   const button = (kind, b) =>
     btn(kind, b.label, () => {
-      if (request !== undefined) {
-        if (request !== updateRequest) return;
-        answerUpdate(b.act);
-      }
       closeSheet();
       refresh();
-      if (request !== undefined) return;
       if (b.act === "settings") openSettings(b.page, named);
       else if (b.act === "mic") sky.invoke("permissions", "mic").catch(fail);
       else sky.send("next", b.act);
@@ -330,7 +310,6 @@ function notice({
       h(".prog", null, h("i", { style: `width:${progress}%` })),
     (left || right) && two(...both.filter(Boolean)),
   );
-  updateRequest = request;
   buttons = both.filter(Boolean);
   if (right?.act === "carry") carryOn = both[1];
   announce(title + ". " + text);
@@ -732,8 +711,7 @@ document.onkeydown = (e) => {
   else if (lesson) sky.send("stop");
   else if (!$("sheet").hidden) {
     const { kind } = $("sheet").dataset;
-    if (kind === "notice" && updateRequest === undefined)
-      sky.send("next", "dismiss");
+    if (kind === "notice") sky.send("next", "dismiss");
     if (kind === "offer" && closing) sky.send("next", closing);
     closeSheet();
     refresh();
@@ -1065,7 +1043,7 @@ sky.on("ui", async (name, data) => {
       refresh();
       break;
     case "offer":
-      // Nothing to offer any more, for example after a rejected update.
+      // Nothing to offer any more, for example after a choice in Settings.
       if (!data && $("sheet").dataset.kind === "offer") closeSheet();
       offer(data ?? null);
       break;
