@@ -588,6 +588,14 @@ test("many ways to ask for jobs reach the Job Agent without any AI", () => {
       "to open that job app",
       "show me the job app",
       "open job agent in the browser",
+      // What Whisper wrote when 24 voices said it.
+      "Open that job",
+      "Hey, Sylvie, open that job out",
+      "Hey, silly, open that job app",
+      "Hey, so we open that job out",
+      "Hey, Sylvie, open that drop-up",
+      "Open that dropout",
+      "Here shall we open the top-up",
     ],
   };
   for (const [intent, texts] of Object.entries(means))
@@ -602,6 +610,11 @@ test("many ways to ask for jobs reach the Job Agent without any AI", () => {
     "open the jobs folder",
     "open chrome",
     "show my files",
+    "open the shop app",
+    "open the top drawer",
+    "open Dropbox",
+    "hey, that is silly",
+    "hey silly, pursue Acme",
   ])
     assert.equal(understand(text), undefined, text);
 });

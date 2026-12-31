@@ -81,6 +81,12 @@ const always = [
     `(?:to )?(?:(?:open|launch|start|run|go to|switch to|take me to|bring up|pull up)(?: me)?(?: up)?(?: the| my| that| this)* jobs? ?(?:agent|finder|app|application|website|site|page|dashboard|portal)|show(?: me)?(?: the| my| that| this)* jobs? ?(?:app|application|website|site|page|dashboard|portal))(?: app| page| website| dashboard)?(?: up)?(?: for me| again| (?:in|on) (?:the |my |a )?(?:browser|chrome|edge|screen))*`,
     () => ({ intent: "open" }),
   ),
+  // How speech recognition writes “open that job app”: “job out”, “drop-up” or
+  // “top app”. Opening their own page by mistake does no harm.
+  rule(
+    `(?:to )?open(?: me)?(?: up)?(?:(?: the| my| that| this)* jobs?(?:[ -]?(?:app|up|out|at|op|ap|hub|tap|back|art|hack|apt))?|(?: the| my| that| this)+ (?:(?:jab|jar|drop|top|chop|talk|chart)[ -]?(?:app|up|out|bap|agent)|shop[ -]?up))(?: up)?(?: for me| again)*`,
+    () => ({ intent: "open" }),
+  ),
   // A place, a company or a kind of job is a search of the Job Agent's own.
   rule(
     `(?:(?:${verbs}|any|is there any|are there any|do (?:you|we|i) have any|got any)${mine} )?(${kind}{0,3}${jobs} ${whereabouts} (?!(?:this|the) (?:page|site|website|screen|tab)\\b).+|(?:work from home|wfh|remote) ${jobs})`,
@@ -266,13 +272,26 @@ const match = (rules, said) => {
     if (meant?.intent) return meant;
   }
 };
+// Her name can come out as other words: “Hey, silly, open the job app” or “Hey, so
+// we open it”. Look behind up to three of them, but never decide about a job on
+// words that were heard that badly.
+const decisions = ["pursue", "skip", "later", "undo"];
+function misnamed(said) {
+  const words = said.split(" ");
+  if (!/^(?:hey|hay|here|here's|he's|hi|ok|okay)$/.test(words[0])) return;
+  for (let skipped = 2; skipped <= 4 && skipped < words.length; skipped++) {
+    const meant = match(always, words.slice(skipped).join(" "));
+    if (meant) return decisions.includes(meant.intent) ? undefined : meant;
+  }
+}
 // `open` says whether she just read from a list, so “next” and “skip it” are
 // about that.
 function understand(text, { open = false } = {}) {
   if (typeof text !== "string" || text.length > 200 || spokenStop(text)) return;
   const said = clean(text);
   if (!said) return;
-  const meant = (open && match(inList, said)) || match(always, said);
+  const meant =
+    (open && match(inList, said)) || match(always, said) || misnamed(said);
   // Names go on the way they were written.
   for (const name of ["company", "person", "question"]) {
     const at = meant?.[name]
