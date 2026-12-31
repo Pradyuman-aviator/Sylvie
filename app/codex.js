@@ -515,8 +515,9 @@ class Subscription {
       const workflow = this.workflow?.(text);
       if (workflow) {
         const result = await workflow;
-        if (!this.closed && g === this.generation) this.done(result);
-        return;
+        if (this.closed || g !== this.generation) return;
+        // “null” says that it’s a request for the AI after all.
+        if (result !== null) return void this.done(result);
       }
       const step = this.shortcuts.match(text, this.language);
       const numbered = this.numbers?.(text);

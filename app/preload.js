@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld("sky", {
         "startAtLogin",
         "openLink",
         "openSetup",
+        "jobSignIn",
+        "jobSignOut",
       ].includes(name)
     )
       return ipc.invoke(name, ...args);

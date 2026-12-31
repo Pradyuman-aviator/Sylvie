@@ -8,6 +8,19 @@ const korean = {
   Plain: "기본",
   Earpiece: "이어폰",
   Humour: "유머",
+  "Job Agent": "Job Agent",
+  "Not signed in": "로그인하지 않음",
+  "Sylvie keeps only the session, encrypted on {computer}. Your password is never saved.":
+    "Sylvie는 세션만 {computer}에 암호화해 보관합니다. 비밀번호는 저장하지 않습니다.",
+  "Ask “What’s new today?”": "“What’s new today?”라고 물어보세요",
+  "Sign out": "로그아웃",
+  Name: "이름",
+  Password: "비밀번호",
+  "Enter your name and password for the Job Agent.":
+    "Job Agent의 이름과 비밀번호를 입력하세요.",
+  "That name or password isn’t right.": "이름 또는 비밀번호가 맞지 않습니다.",
+  "The Job Agent isn’t answering on this computer. Start it, then ask me again.":
+    "이 컴퓨터에서 Job Agent가 응답하지 않습니다. 시작한 뒤 다시 물어보세요.",
   "A dry line now and then, never about bad news":
     "가끔 농담을 합니다. 나쁜 소식에는 하지 않습니다",
   "Paused · Open the app in Wayland mode to type.":
@@ -1100,6 +1113,19 @@ const simplifiedChinese = {
   Plain: "原声",
   Earpiece: "耳机",
   Humour: "幽默",
+  "Job Agent": "Job Agent",
+  "Not signed in": "未登录",
+  "Sylvie keeps only the session, encrypted on {computer}. Your password is never saved.":
+    "Sylvie 只在{computer}上加密保存会话，绝不保存你的密码。",
+  "Ask “What’s new today?”": "可以问“What’s new today?”",
+  "Sign out": "退出登录",
+  Name: "名称",
+  Password: "密码",
+  "Enter your name and password for the Job Agent.":
+    "请输入 Job Agent 的名称和密码。",
+  "That name or password isn’t right.": "名称或密码不正确。",
+  "The Job Agent isn’t answering on this computer. Start it, then ask me again.":
+    "这台电脑上的 Job Agent 没有响应。请先启动它，再问我一次。",
   "A dry line now and then, never about bad news":
     "偶尔开个玩笑，但不会拿坏消息开玩笑",
   "Paused · Open the app in Wayland mode to type.":
@@ -2140,6 +2166,19 @@ const traditionalChinese = {
   Plain: "原聲",
   Earpiece: "耳機",
   Humour: "幽默",
+  "Job Agent": "Job Agent",
+  "Not signed in": "未登入",
+  "Sylvie keeps only the session, encrypted on {computer}. Your password is never saved.":
+    "Sylvie 只在{computer}上加密保存工作階段，絕不儲存你的密碼。",
+  "Ask “What’s new today?”": "可以問「What’s new today?」",
+  "Sign out": "登出",
+  Name: "名稱",
+  Password: "密碼",
+  "Enter your name and password for the Job Agent.":
+    "請輸入 Job Agent 的名稱和密碼。",
+  "That name or password isn’t right.": "名稱或密碼不正確。",
+  "The Job Agent isn’t answering on this computer. Start it, then ask me again.":
+    "這部電腦上的 Job Agent 沒有回應。請先啟動它，再問我一次。",
   "A dry line now and then, never about bad news":
     "偶爾開個玩笑，但不會拿壞消息開玩笑",
   "Paused · Open the app in Wayland mode to type.":

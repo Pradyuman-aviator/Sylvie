@@ -30,7 +30,9 @@ test("a reply is cut into sentences that are easy to listen to", () => {
     sentences("**Backend** intern\n- Pune\n1. See https://example.com/a?b=1"),
     ["Backend intern", "Pune", "See the link"],
   );
-  assert.deepEqual(sentences("e.g. Mr. Rao asked.\n…"), ["e.g. Mr. Rao asked."]);
+  assert.deepEqual(sentences("e.g. Mr. Rao asked.\n…"), [
+    "e.g. Mr. Rao asked.",
+  ]);
   const long = "one two three four five six, ".repeat(12).trim();
   assert(sentences(long).every((part) => part.length <= 180));
   assert.equal(sentences(long).join(" "), long);

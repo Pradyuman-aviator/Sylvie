@@ -175,6 +175,10 @@ const { clickPatch, pointTarget } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
 const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const { learningCommand, WorkflowLesson } = require("./workflow-learning");
+const { JobAgent } = require("./job-agent");
+const { Jobs } = require("./jobs");
+const { Brain } = require("./job-brain");
+const { Humour, persona } = require("./humour");
 const {
   approve,
   patchMatches,
@@ -353,6 +357,49 @@ let config = {},
   shortcut,
   barReady = false,
   startedAtLogin = false;
+// The Job Agent on this computer. What it answers is said here, and never
+// reaches an AI.
+const jobAgent = new JobAgent({ safeStorage });
+const jobs = new Jobs({
+  agent: jobAgent,
+  humour: new Humour({ on: () => config.humour !== false }),
+  copy: (text) => clipboard.writeText(text),
+  announce: (text) => announce(text),
+  setHumour: (on) => change("humour", on),
+});
+const brain = new Brain({
+  model: () => modelSettings(config, providerEnv).ollama,
+});
+// Whether they spoke when they asked for something that takes a while.
+let tellAloud = false;
+// The answer to a question about jobs, or nothing if it's about something else.
+function jobAnswer(text) {
+  if (waylandOnly || lesson || numbers.active || isWorkflow(text)) return;
+  const meant = jobs.meaning(text);
+  if (!meant && !jobs.unclear(text)) return;
+  const spoken = aloud;
+  return async (signal) => {
+    const sure =
+      meant ?? (await brain.meaning(text, { open: jobs.open, signal }));
+    if (!sure) return;
+    tellAloud = spoken;
+    return jobs.answer(sure, signal);
+  };
+}
+// Something they asked for earlier is done. It waits until nobody is busy.
+async function announce(text) {
+  const until = Date.now() + 10 * 60000;
+  const taken = () =>
+    busy || working || lesson || sylvie.speaking || reviewing();
+  while (taken() || offers.length) {
+    if (Date.now() > until) return;
+    await delay(500);
+  }
+  if (!bar || bar.isDestroyed()) return;
+  if (!bar.isVisible()) bar.showInactive();
+  aloud = tellAloud;
+  end("reply", text);
+}
 let toBar = (...message) => bar.webContents.send(...message);
 const ui = (name, data) => bar && !bar.isDestroyed() && toBar("ui", name, data);
 // What the menu says while something happens.
@@ -1079,6 +1126,7 @@ function settings() {
     speaks: config.speaks !== false,
     effect: config.effect || "plain",
     humour: config.humour !== false,
+    jobAgent: jobAgent.signedIn,
     wake: !!config.wake,
     waits: (earOpen = waits()),
     onboarded: !!config.onboarded,
@@ -1367,6 +1415,18 @@ handle("forgetKey", () => {
   write(next);
   stop();
   refreshSettings();
+  return settings();
+});
+// The password is only passed on. Nothing here keeps or logs it.
+handle("jobSignIn", async (name, password) => {
+  if (![name, password].every((text) => typeof text === "string" && text))
+    throw Error("Enter your name and password for the Job Agent.");
+  await jobAgent.signIn(name, password);
+  return settings();
+});
+handle("jobSignOut", async () => {
+  await jobAgent.signOut();
+  jobs.clear();
   return settings();
 });
 handle("inspectServer", (address, key, name) =>
@@ -3588,6 +3648,7 @@ function connect() {
     language: languageCode(config.language),
     preferences: [
       languageInstructions(config.language),
+      persona(config.humour !== false),
       config.preferences,
       windowOnly.active &&
         "Only the selected window is shared. Use single native buttons at their centers, plain text or navigation keys. Use Page Up and Page Down to scroll. No global shortcuts, pointer gestures, app launches, clipboard or recording.",
@@ -3649,6 +3710,18 @@ function connect() {
       if (browserCommand(text)) {
         request = undefined;
         return tr("Type browser commands in the bar.");
+      }
+      const answer = jobAnswer(text);
+      if (answer) {
+        offers = [];
+        working = true;
+        request = null;
+        acted = builtIn = false;
+        return answer(guard.signal).then((said) => {
+          if (said !== undefined) return said;
+          rememberRequest(text);
+          return null;
+        });
       }
       rememberRequest(text);
       acted = builtIn = false;
@@ -4384,9 +4457,34 @@ ipcMain.on("command", (event, input, editor) => {
     }
     return runBrowser(command);
   }
+  return ask(input);
+});
+async function ask(input) {
+  const answer = jobAnswer(input);
+  if (answer) {
+    if (live) live.interrupt();
+    else cancel();
+    watchEscape();
+    clearTimeout(idleTimer);
+    offers = [];
+    request = null;
+    acted = builtIn = waiting = false;
+    working = heard = busy = true;
+    const token = epoch;
+    ui("busy", true);
+    status(tr("Working"));
+    try {
+      const said = await answer(guard.signal);
+      if (token !== epoch) return;
+      if (said !== undefined) return finish(said, "reply");
+    } catch (error) {
+      if (token === epoch) stop(error.message, { listen: true });
+      return;
+    }
+  }
   rememberRequest(input);
   return run(input, request.number);
-});
+}
 // Buttons in the bar only name a step. They never carry a request or approve.
 ipcMain.on("next", (event, act) => {
   if (event.sender !== bar?.webContents || typeof act !== "string") return;
@@ -4637,6 +4735,7 @@ else
     locale = language(systemLanguages[0] || app.getLocale());
     expectLanguages(systemLanguages);
     configPath = path.join(app.getPath("userData"), "preferences.json");
+    jobAgent.file = path.join(app.getPath("userData"), "job-agent-session");
     if (driver.gnome) {
       const file = path.join(app.getPath("userData"), "gnome-session");
       driver.portal.token = {

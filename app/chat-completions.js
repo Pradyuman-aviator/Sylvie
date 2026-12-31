@@ -144,8 +144,9 @@ class ChatCompletions {
         const workflow = this.workflow?.(text);
         if (workflow) {
           const result = await workflow;
-          if (!turn.signal.aborted) this.done(result);
-          return;
+          if (turn.signal.aborted) return;
+          // “null” says that it’s a request for the AI after all.
+          if (result !== null) return void this.done(result);
         }
         const step = this.shortcuts.match(text, this.language);
         const numbered = this.numbers?.(text);

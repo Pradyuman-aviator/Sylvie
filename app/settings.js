@@ -249,6 +249,11 @@ const pages = {
       ),
       section("ask", tr("Ask before"), tr(askNames[prefs.reviewMode])),
       section(
+        "jobs",
+        tr("Job Agent"),
+        tr(prefs.jobAgent ? "Signed in" : "Not signed in"),
+      ),
+      section(
         "access",
         tr("Access"),
         tr(off ? "Something is off" : "Everything is on"),
@@ -740,6 +745,52 @@ const pages = {
       tip(tr("These happen right away, without your AI.")),
     ];
   },
+  jobs() {
+    const privacy = tip(
+      tr(
+        "Sylvie keeps only the session, encrypted on {computer}. Your password is never saved.",
+        { computer: here() },
+      ),
+    );
+    if (prefs.jobAgent)
+      return [
+        row(tr("Signed in"), tr("Ask “What’s new today?”"), "", "ok"),
+        privacy,
+        two(
+          btn(
+            "sec",
+            tr("Sign out"),
+            quietly(async () => {
+              applyPrefs(await sky.invoke("jobSignOut"));
+              go("jobs");
+            }),
+          ),
+        ),
+      ];
+    const name = h("input.find", {
+      placeholder: tr("Name"),
+      "aria-label": tr("Name"),
+      autocomplete: "off",
+    });
+    const password = h("input.find", {
+      type: "password",
+      placeholder: tr("Password"),
+      "aria-label": tr("Password"),
+      autocomplete: "off",
+    });
+    const enter = quietly(async () => {
+      const next = await sky
+        .invoke("jobSignIn", name.value.trim(), password.value)
+        .finally(() => (password.value = ""));
+      applyPrefs(next);
+      go("jobs");
+    });
+    for (const field of [name, password])
+      field.onkeydown = (event) => {
+        if (event.key === "Enter" && !event.isComposing) enter();
+      };
+    return [name, password, privacy, two(btn("pri", tr("Sign in"), enter))];
+  },
   instructions() {
     const area = h("textarea.area", {
       "aria-label": tr("Instructions"),
@@ -775,6 +826,7 @@ const titles = {
   voice: ["Voice", "main"],
   language: ["Language", "voice"],
   ask: ["Ask before", "main"],
+  jobs: ["Job Agent", "main"],
   access: ["Access", "main"],
   checks: ["Computer check", "access"],
   shortcut: ["Shortcut", "main"],
@@ -1123,7 +1175,7 @@ function applyPrefs(next) {
   if (
     !page ||
     recording ||
-    ["instructions", "models", "language"].includes(page)
+    ["instructions", "models", "language", "jobs"].includes(page)
   )
     return;
   const top = $("settings").scrollTop;
@@ -1151,6 +1203,7 @@ function leaveSettings() {
     return;
   const area = $("settings").querySelector("textarea");
   if (area && area.value !== prefs.preferences) return;
+  if (page === "jobs" && $("settings").querySelector("input")) return;
   if (page === "access" && accessRows().some((r) => r.off)) return;
   closeSettings();
 }
