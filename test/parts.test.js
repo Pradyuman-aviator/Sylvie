@@ -4,7 +4,7 @@ const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { parts, get, ready } = require("../scripts/parts");
+const { parts, get, ready, offline } = require("../scripts/parts");
 
 const sum = (text) => createHash("sha256").update(text).digest("hex");
 function setup(t, bodies = { "a.bin": "one", "b.zip": "two" }) {
@@ -66,4 +66,38 @@ test("every part is pinned to a version and a checksum", () => {
       assert.doesNotMatch(url, /\/(?:main|master|latest)\//);
       assert.match(sha256, /^[0-9a-f]{64}$/);
     }
+});
+
+test("a file says how to unpack it only in ways that are understood", async (t) => {
+  for (const { files } of Object.values(parts))
+    for (const file of files)
+      for (const key of Object.keys(file))
+        assert(["url", "sha256", "save", "only"].includes(key), key);
+  const { part, options } = setup(t);
+  part.files[1].only = { folder: "Release", names: /^server\.exe$/ };
+  options.unpack = (archive, folder) => {
+    fs.mkdirSync(path.join(folder, "Release"));
+    for (const name of ["server.exe", "tests.exe"])
+      fs.copyFileSync(archive, path.join(folder, "Release", name));
+  };
+  await get(part, options);
+  assert.deepEqual(fs.readdirSync(part.folder).sort(), [
+    ".parts",
+    "a.bin",
+    "server.exe",
+  ]);
+});
+
+test("the voice only names files on this computer", () => {
+  const config = offline(
+    [
+      "weights_path: hf://kyutai/a@1",
+      "weights_path_without_voice_cloning: hf://kyutai/b@1",
+      "default_temperature: 0.3",
+      "  tokenizer_path: hf://kyutai/c@1",
+    ].join("\n"),
+  );
+  assert.doesNotMatch(config, /hf:/);
+  assert.match(config, /temperature: 0\.5/);
+  assert.throws(() => offline("other: hf://kyutai/d"), /internet/);
 });

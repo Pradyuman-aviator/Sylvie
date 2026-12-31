@@ -1,6 +1,6 @@
 // Fetches what Sylvie needs to hear and to speak: the official Whisper server
-// with its model, and Piper with the Jenny voice in a private Python folder.
-// Every file is pinned by its SHA-256 and nothing is installed on the computer.
+// with its model, and Pocket TTS with the voice “Eve”. Every file is pinned by its
+// SHA-256 and nothing is installed on the computer.
 const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -8,9 +8,8 @@ const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 
 const vendor = path.join(__dirname, "../vendor");
-const pypi = "https://files.pythonhosted.org/packages/";
-const jenny =
-  "https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/en/en_GB/jenny_dioco/medium/en_GB-jenny_dioco-medium.onnx";
+const pocket =
+  "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/";
 
 const parts = {
   whisper: {
@@ -22,8 +21,10 @@ const parts = {
         url: "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip",
         sha256:
           "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b",
-        unpack:
-          /^Release\/(?:whisper-server\.exe|whisper\.dll|ggml[\w-]*\.dll)$/,
+        only: {
+          folder: "Release",
+          names: /^(?:whisper-server\.exe|whisper\.dll|ggml[\w-]*\.dll)$/,
+        },
       },
       {
         url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin",
@@ -47,57 +48,65 @@ const parts = {
       ),
   },
   speech: {
-    title: "Sylvie’s voice (Piper and Jenny)",
+    title: "Sylvie’s voice (Pocket TTS)",
     folder: path.join(vendor, "speech", "win-x64"),
     files: [
       {
-        url: "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
+        url: "https://github.com/kyutai-labs/pocket-tts/releases/download/v4.0.2/pocket-tts-4.0.1-x86_64-pc-windows-msvc.zip",
         sha256:
-          "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3",
+          "db301fa2fc146f9e7c05a2e14338ff7080cd0a6fd0611a7e80d3915f33726623",
+        only: {
+          folder: "pocket-tts-4.0.1-x86_64-pc-windows-msvc",
+          names: /^(?:pocket-tts\.exe|LICENSE)$/,
+        },
       },
       {
         url:
-          pypi +
-          "3e/01/8554117faaccb410c6010df0ab1f5e4ed0d754b1127a6d531b80cdfbb855/piper_tts-1.9.3-cp39-abi3-win_amd64.whl",
+          pocket +
+          "a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english/model.safetensors",
         sha256:
-          "afa19c21053251dfbcacf803b8ec56c34c905a25b75b65e7a5216ac6d711bf7c",
+          "4c56cbd171c63e8a26ea61f5d48b8a0cd8f3c51f4652c0ab9a19bfcced8c931d",
+        save: "model.safetensors",
       },
       {
         url:
-          pypi +
-          "a9/3e/27039badc39a1b01628b6b40b1ff1bf4a886e6dfb2f311c483606b7c86f7/onnxruntime-1.32.0-cp312-cp312-win_amd64.whl",
+          pocket +
+          "00eac05ed3d16bdc3f6b5d598874019c34a89214/languages/english/tokenizer.json",
         sha256:
-          "efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40",
+          "f498428e1eafee50492f7be13dc9bfafcfc12e508cd0eb1b01c92ecd5d8c6687",
+        save: "tokenizer.json",
       },
       {
         url:
-          pypi +
-          "ae/11/23aa5d640f133b5927b5a013c2b1f05952e12b9ecd35ddc10026864119c9/numpy-2.6.0-cp312-cp312-win_amd64.whl",
+          pocket +
+          "0fc18535ef60b43603130f82832a2b6dbbe6b04b/languages/english/embeddings/eve.safetensors",
         sha256:
-          "ab5d5c7f89194f1d0dc7c3595ec2394e47e3ff2633d954393bf2a2de84e209e4",
+          "4444e6c2671a068ce385bba95fa6dd079e6432e51979ad1bfccd48d618363412",
+        save: "voice.safetensors",
       },
       {
-        url:
-          pypi +
-          "9a/70/875f4a23bfc4731703a5835487d0d2fb999031bd415e7d17c0ae615c18b7/pathvalidate-3.3.1-py3-none-any.whl",
+        url: "https://raw.githubusercontent.com/kyutai-labs/pocket-tts/5d508edee5daec438dbbed2c5714b55aaa49f751/pocket_tts/config/english.yaml",
         sha256:
-          "5263baab691f8e1af96092fa5137ee17df5bdfbd6cff1fcac4d6ef4bc2e1735f",
-      },
-      {
-        url: jenny,
-        sha256:
-          "62ba183a504cfcd8816ec1b50ee856ed318ccc9dd22fd0bedd7d839c95dfa20e",
-        save: "jenny.onnx",
-      },
-      {
-        url: jenny + ".json",
-        sha256:
-          "2d28804145e37cf6b277d17417769a2c84f6e4157273678dfe495240cc6e00e9",
-        save: "jenny.onnx.json",
+          "62ea4ddde7e4fa5f33fd79bb474c51fcfdbffb0553305fd8d444980217d85a3c",
+        save: "voice.yaml",
       },
     ],
+    // The original names files on the internet. These are the same ones, here.
+    finish(dir) {
+      const file = path.join(dir, "voice.yaml");
+      fs.writeFileSync(file, offline(fs.readFileSync(file, "utf8")));
+    },
   },
 };
+function offline(config) {
+  const own = config
+    .replace(/^(weights_path\w*: ).*$/gm, "$1./model.safetensors")
+    .replace(/^(\s*tokenizer_path: ).*$/m, "$1./tokenizer.json")
+    .replace(/^(default_temperature: ).*$/m, "$10.5");
+  if (/hf:|https?:/.test(own))
+    throw Error("The voice would need the internet.");
+  return own;
+}
 
 const stampOf = (part) =>
   createHash("sha256")
@@ -213,5 +222,5 @@ async function getAll(options = {}) {
     ),
   );
 }
-module.exports = { parts, get, getAll, ready };
+module.exports = { parts, get, getAll, ready, offline };
 if (require.main === module) getAll();
