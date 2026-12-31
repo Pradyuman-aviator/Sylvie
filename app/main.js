@@ -365,6 +365,7 @@ const jobs = new Jobs({
   agent: jobAgent,
   humour: new Humour({ on: () => config.humour !== false }),
   copy: (text) => clipboard.writeText(text),
+  visit: (page) => shell.openExternal(page),
   announce: (text) => announce(text),
   setHumour: (on) => change("humour", on),
 });
@@ -382,7 +383,7 @@ function jobAnswer(text) {
   return async (signal) => {
     const sure =
       meant ?? (await brain.meaning(text, { open: jobs.open, signal }));
-    if (!sure) return;
+    if (!sure) return jobs.lost(text);
     tellAloud = spoken;
     return jobs.answer(sure, signal);
   };

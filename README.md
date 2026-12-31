@@ -32,6 +32,8 @@ There’s no installer yet.
 | “Next”, “previous”, “read number three”                               | moves through the list                                |
 | “Why does it fit me?”, “How much does it pay?”, “When does it close?” | tells you what the posting says, or that it’s unknown |
 | “Pursue it”, “skip the second one”, “later”, “undo”                   | changes it in the Job Agent                           |
+| “Fetch jobs”, “any jobs in Pune?”                                     | reads today’s list, or searches                       |
+| “Open the job app”                                                    | opens the Job Agent in your browser                   |
 | “What am I pursuing?”                                                 | reads the jobs you picked                             |
 | “Find referrals at Razorpay”                                          | starts the search and tells you when it’s done        |
 | “Read the message for Asha”, “copy it”                                | reads the draft, or puts it on the clipboard          |

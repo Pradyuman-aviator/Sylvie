@@ -63,6 +63,20 @@ class JobAgent {
       await this.send("/api/auth/logout", { method: "POST" }).catch(() => {});
     this.forget();
   }
+  // Where its page is, once something answers there. Nobody has to be signed in.
+  async page(signal) {
+    const limit = AbortSignal.timeout(5000);
+    try {
+      const res = await this.request(this.base + "/", {
+        signal: signal ? AbortSignal.any([signal, limit]) : limit,
+      });
+      await res.body?.cancel();
+    } catch {
+      signal?.throwIfAborted();
+      throw new JobTrouble("offline", offline);
+    }
+    return this.base + "/";
+  }
   get(path, signal) {
     return this.send("/api/agent" + path, { signal });
   }

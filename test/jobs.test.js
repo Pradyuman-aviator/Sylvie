@@ -559,3 +559,72 @@ test("everything the local model can name has an answer", async (t) => {
     if (intent !== "other")
       assert.equal(typeof (await jobs.answer({ intent })), "string", intent);
 });
+
+test("many ways to ask for jobs reach the Job Agent without any AI", () => {
+  const means = {
+    today: [
+      "Fetch jobs",
+      "can you fetch my jobs",
+      "get me new jobs",
+      "list all jobs",
+      "give me the job list",
+      "what jobs do you have",
+      "check the job agent",
+      "fetch data from job agent",
+      "any updates",
+    ],
+    ask: [
+      "any new jobs in Bangalore",
+      "fetch jobs from home",
+      "work from home jobs",
+      "show python jobs",
+    ],
+    mail: ["any interviews", "which companies replied"],
+    pursuing: ["what about my applications"],
+    open: [
+      "open that job app",
+      "Open the job agent.",
+      "launch my job app",
+      "to open that job app",
+      "show me the job app",
+      "open job agent in the browser",
+    ],
+  };
+  for (const [intent, texts] of Object.entries(means))
+    for (const text of texts)
+      assert.equal(understand(text)?.intent, intent, text);
+  assert.equal(understand("any jobs in Pune").question, "jobs in Pune");
+  for (const text of [
+    "tell me about steve jobs",
+    "check cron jobs",
+    "show jobs on this page",
+    "get the jobs from this page",
+    "open the jobs folder",
+    "open chrome",
+    "show my files",
+  ])
+    assert.equal(understand(text), undefined, text);
+});
+
+test("“open the job app” opens its page, or says that it isn’t running", async (t) => {
+  const opened = [];
+  const { say, jobs, agent, calls } = await desk(t, undefined, {
+    visit: (page) => opened.push(page),
+  });
+  calls.length = 0;
+  assert.equal(
+    await say("open that job app"),
+    "The Job Agent is open in your browser.",
+  );
+  assert.deepEqual(opened, [agent.base + "/"]);
+  agent.base = "http://127.0.0.1:1";
+  assert.match(await say("open that job app"), /isn’t answering/);
+  assert.equal(opened.length, 1);
+  // Not understood by anybody: she says what she heard.
+  assert.match(
+    jobs.lost("jobs banana please"),
+    /^I heard “jobs banana please”/,
+  );
+  assert.equal(jobs.lost("open the window"), undefined);
+  assert.equal(jobs.lost("tell me about Steve Jobs"), undefined);
+});

@@ -2,7 +2,7 @@
 // few spoken sentences. Everything said here comes from the Job Agent. What it
 // doesn't know is called unknown, and a source that failed is called failed.
 // It drafts, reads and copies. There is no call here that sends or submits.
-const { understand, maybeJobs } = require("./job-commands");
+const { understand, maybeJobs, surelyJobs } = require("./job-commands");
 const { JobTrouble } = require("./job-agent");
 
 const fresh = 10 * 60000;
@@ -86,7 +86,12 @@ const mails = {
   other: "A mail",
 };
 // Two intents share their name with something else in here.
-const methods = { copy: "copyMessage", humour: "humourSwitch", read: "jumpTo" };
+const methods = {
+  copy: "copyMessage",
+  open: "openPage",
+  humour: "humourSwitch",
+  read: "jumpTo",
+};
 const ordinal = ["First", "Second", "Third", "Fourth", "Fifth"];
 
 class Jobs {
@@ -96,6 +101,7 @@ class Jobs {
     agent,
     humour,
     copy,
+    visit = () => {},
     announce = () => {},
     setHumour = () => {},
     now = Date.now,
@@ -106,6 +112,7 @@ class Jobs {
       agent,
       humour,
       copy,
+      visit,
       announce,
       setHumour,
       now,
@@ -139,6 +146,12 @@ class Jobs {
   }
   unclear(text) {
     return maybeJobs(text, { open: this.open });
+  }
+  // Neither a rule nor the model knew it. Say what was heard, so that they can
+  // tell a wrong word from a wrong command.
+  lost(text) {
+    if (surelyJobs(text))
+      return `I heard “${tidy(text, 100).replace(/[.?!]+$/, "")}”, but I don’t know what to do with it. Try “any new jobs” or “find jobs in Pune”.`;
   }
   // The words to say, or nothing if it turned out to be about something else.
   async answer(meant, signal) {
@@ -211,6 +224,12 @@ class Jobs {
     if (this.kind === "people") return this.about(item);
     if (this.kind === "mail") return this.letter(item);
     return this.question(item);
+  }
+  async openPage(_, signal) {
+    const page = await this.agent.page(signal);
+    signal?.throwIfAborted();
+    await this.visit(page);
+    return "The Job Agent is open in your browser.";
   }
   async today(_, signal) {
     const brief = await this.agent.get("/today", signal);

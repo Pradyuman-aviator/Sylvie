@@ -45,6 +45,17 @@ function target(text) {
 const rule = (pattern, make) => [new RegExp(`^(?:${pattern})$`), make];
 const jobs = "(?:jobs?|openings?|internships?|roles?|positions?)";
 const letters = "(?:mails?|e-?mails?|replies|reply|responses?|letters?)";
+const verbs =
+  "(?:read|show|tell|give|list|fetch|get|bring|check|load|see|pull up|go through)(?: me)?";
+const agentApp = "(?:the |my )?jobs? ?agent(?: app)?";
+const mine =
+  "(?: all| of| my| the| today's| todays| about| some| any| latest| new| open| current)*";
+const forNow = `(?: today| for today| for me| right now| (?:from|in|on|with) ${agentApp})*`;
+// A kind of job in up to three words. The other jobs are no jobs in here.
+const kind =
+  "(?:(?!(?:steve|print|cron|background|batch|me|my|the|all|any|new|some|about|find|search|look)\\b)\\S+ )";
+const whereabouts =
+  "(?:in|at|from|near|around|with|for|under|paying|that|which)";
 const wanted = (intent) => (match) => {
   const what = target(match[1]);
   return what && { intent, ...what };
@@ -61,6 +72,24 @@ const always = [
     `what(?:'s| is|s) (?:new|up)(?: today| for me| for today| on (?:the |my )?list)*|what do (?:you|we) have(?: for me| today)*|(?:any|are there any|is there any|got any|do (?:you|we|i) have any)(?: new)? ${jobs}(?: today| for me)*|(?:read|show|tell|give|list)(?: me)?(?: my| the| today's| todays| about)*(?: new)? ${jobs}(?: today| for today| for me)*|(?:my|today's|todays|new) ${jobs}(?: today)?|how many (?:new )?${jobs}(?: do i have| are there| today)*|brief me|(?:my |the )?(?:morning |daily )?brief(?:ing)?`,
     () => ({ intent: "today" }),
   ),
+  rule(
+    `${verbs}${mine} ${jobs}(?: (?:lists?|postings?|updates?|feed))?${forNow}|(?:what|which)(?: new| open)? ${jobs} (?:do (?:you|we|i) have|are there|have you(?: got)?|did you (?:find|get)|came in)${forNow}|(?:any|is there any|are there any|do you have any|got any)(?: new)? (?:${jobs} )?(?:updates?|news)${forNow}|(?:ask|${verbs}) ${agentApp}|what(?:'s| is| does)(?: new| there)?(?: in| on| with| from)? ${agentApp}(?: say| have)?|${verbs}(?: the| my| all)*(?: data| everything| updates?| news| stuff| list)? (?:from|in|on|of) ${agentApp}`,
+    () => ({ intent: "today" }),
+  ),
+  // Their own page, in the browser.
+  rule(
+    `(?:to )?(?:(?:open|launch|start|run|go to|switch to|take me to|bring up|pull up)(?: me)?(?: up)?(?: the| my| that| this)* jobs? ?(?:agent|finder|app|application|website|site|page|dashboard|portal)|show(?: me)?(?: the| my| that| this)* jobs? ?(?:app|application|website|site|page|dashboard|portal))(?: app| page| website| dashboard)?(?: up)?(?: for me| again| (?:in|on) (?:the |my |a )?(?:browser|chrome|edge|screen))*`,
+    () => ({ intent: "open" }),
+  ),
+  // A place, a company or a kind of job is a search of the Job Agent's own.
+  rule(
+    `(?:(?:${verbs}|any|is there any|are there any|do (?:you|we|i) have any|got any)${mine} )?(${kind}{0,3}${jobs} ${whereabouts} (?!(?:this|the) (?:page|site|website|screen|tab)\\b).+|(?:work from home|wfh|remote) ${jobs})`,
+    (match) => ({ intent: "ask", question: match[1] }),
+  ),
+  rule(
+    `(?:${verbs}|any|is there any|are there any|do (?:you|we|i) have any|got any)${mine} (${kind}{1,3}${jobs})`,
+    (match) => ({ intent: "ask", question: match[1] }),
+  ),
   rule(`pursue (.+)`, wanted("pursue")),
   rule(
     `(?:find|get|look for|search for|search|i need|any)(?: me)?(?: some| a| any)? ?(?:referrals?|referrers?|people|someone|somebody|contacts?)(?: who (?:can|could) refer me| to refer me)?(?: (?:at|in|from|for|with) (.+))?`,
@@ -71,7 +100,7 @@ const always = [
     (match) => ({ intent: "referrals", ...referred(match[1] ?? match[2]) }),
   ),
   rule(
-    `(?:any|is there any|are there any|do i have any|got any)(?: new)? ${letters}(?: today)?(?: from (?:the |any )?(?:companies|company|employers?|recruiters?))?(?: today)?|(?:check|read|show)(?: me)?(?: my| the)?(?: new)? (?:${letters}|inbox)(?: from (?:the )?companies)?|did (?:any ?one|any ?body|any company|a company|the companies|companies)(?: of them)? (?:reply|write|answer|respond|get back)(?: to me| back)*|what(?:'s| is) in my inbox|any news from (?:the )?companies`,
+    `(?:any|is there any|are there any|do i have any|got any)(?: new)? ${letters}(?: today)?(?: from (?:the |any )?(?:companies|company|employers?|recruiters?))?(?: today)?|(?:check|read|show)(?: me)?(?: my| the)?(?: new)? (?:${letters}|inbox)(?: from (?:the )?companies)?|did (?:any ?one|any ?body|any company|a company|the companies|companies)(?: of them)? (?:reply|write|answer|respond|get back)(?: to me| back)*|what(?:'s| is) in my inbox|any (?:news|updates?) from (?:the |any )?(?:companies|company|recruiters?|employers?)|(?:any|are there any|do i have any|got any)(?: new)? (?:interviews?|offers?|rejections?|assessments?)(?: today| yet)?|(?:which|what) (?:companies|company)(?: have| has)? (?:replied|answered|responded|wrote)(?: to me| back)*`,
     () => ({ intent: "mail" }),
   ),
   rule(
@@ -79,7 +108,7 @@ const always = [
     () => ({ intent: "questions" }),
   ),
   rule(
-    `what am i pursuing|(?:read|show)(?: me)? (?:the ones|what|the jobs) i(?:'m| am) pursuing|my list|what did i pick`,
+    `what am i pursuing|(?:read|show)(?: me)? (?:the ones|what|the jobs) i(?:'m| am) pursuing|my list|what did i pick|(?:what about|how about|how are|what(?:'s| is) (?:the )?status of|status of|${verbs})(?: all)? my applications(?: doing| going)?`,
     () => ({ intent: "pursuing" }),
   ),
   rule(
@@ -135,9 +164,12 @@ const always = [
     ],
     ["bored", "i(?:'m| am) bored"],
   ].map(([topic, words]) => rule(words, () => ({ intent: "talk", topic }))),
-  rule(`what can (?:you do|i say|i ask(?: you)?)|help(?: me)?`, () => ({
-    intent: "help",
-  })),
+  rule(
+    `(?:hey )?what can (?:you do|i say|i ask(?: you)?)|help(?: me)?`,
+    () => ({
+      intent: "help",
+    }),
+  ),
 ];
 function referred(text) {
   const what = target(
@@ -256,8 +288,15 @@ const about =
   /\b(?:jobs?|internships?|openings?|vacanc(?:y|ies)|referrals?|refer|recruiters?|compan(?:y|ies)|employers?|deadlines?|stipend|salary|eligible|eligibility|applications?|pursue|resume|interviews?|offers?|assessments?)\b/i;
 const onScreen =
   /\b(?:open|close|click|scroll|type|press|switch|window|tab|page|site|browser|screen|play|volume|website|https?)\b/i;
+const named = /\bjobs? ?(?:agent|app)\b/i;
 const maybeJobs = (text, { open = false } = {}) =>
   text.length <= 200 &&
-  !onScreen.test(text) &&
+  (named.test(text) || !onScreen.test(text)) &&
   (about.test(text) || (open && text.trim().split(/\s+/).length <= 10));
-module.exports = { understand, maybeJobs, target };
+// Short and surely about jobs, even if nobody knows what it asks for.
+const surelyJobs = (text) =>
+  !onScreen.test(text) &&
+  text.trim().split(/\s+/).length <= 8 &&
+  /\b(?:jobs|internships?|openings|jobs? ?agent)\b/i.test(text) &&
+  !/\b(?:steve|print|cron|background|batch) jobs\b/i.test(text);
+module.exports = { understand, maybeJobs, surelyJobs, target };
