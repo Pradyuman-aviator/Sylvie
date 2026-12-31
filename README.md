@@ -20,26 +20,26 @@ npm install
 npm start
 ```
 
-The first start downloads the speech recognition and her voice, and checks both against known SHA-256 values. A short setup asks for the microphone and a shortcut. Then open **Settings → Job Agent** and sign in once.
+The first start downloads Electron, the speech recognition and her voice, together about 450 MB, so it takes some minutes. The last two are checked against known SHA-256 values. A short setup asks for the microphone and a shortcut. Then open **Settings → Job Agent** and sign in once.
 
 There’s no installer yet.
 
 ## What you can say
 
-| Say | She |
-| --- | --- |
-| “Hey Sylvie, what’s new today?” | reads the first job, and says if a source failed |
-| “Next”, “previous”, “read number three” | moves through the list |
+| Say                                                                   | She                                                   |
+| --------------------------------------------------------------------- | ----------------------------------------------------- |
+| “Hey Sylvie, what’s new today?”                                       | reads the first job, and says if a source failed      |
+| “Next”, “previous”, “read number three”                               | moves through the list                                |
 | “Why does it fit me?”, “How much does it pay?”, “When does it close?” | tells you what the posting says, or that it’s unknown |
-| “Pursue it”, “skip the second one”, “later”, “undo” | changes it in the Job Agent |
-| “What am I pursuing?” | reads the jobs you picked |
-| “Find referrals at Razorpay” | starts the search and tells you when it’s done |
-| “Read the message for Asha”, “copy it” | reads the draft, or puts it on the clipboard |
-| “Any mail from companies?”, “read it” | reads what waits in the Job Agent |
-| “What questions are waiting?” | reads them |
-| “Find backend internships in Pune” | passes it to the Job Agent’s own search |
-| “Stop” | goes quiet at once. So does talking over her. |
-| “Stop joking”, “be funny” | switches her humour |
+| “Pursue it”, “skip the second one”, “later”, “undo”                   | changes it in the Job Agent                           |
+| “What am I pursuing?”                                                 | reads the jobs you picked                             |
+| “Find referrals at Razorpay”                                          | starts the search and tells you when it’s done        |
+| “Read the message for Asha”, “copy it”                                | reads the draft, or puts it on the clipboard          |
+| “Any mail from companies?”, “read it”                                 | reads what waits in the Job Agent                     |
+| “What questions are waiting?”                                         | reads them                                            |
+| “Find backend internships in Pune”                                    | passes it to the Job Agent’s own search               |
+| “Stop”                                                                | goes quiet at once. So does talking over her.         |
+| “Stop joking”, “be funny”                                             | switches her humour                                   |
 
 Short ones like “next” and “skip it” work for ten minutes after she read something. Plain rules understand all of these. Only a sentence no rule knows goes to the local model. Job commands and her answers are in English.
 
