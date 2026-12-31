@@ -4,7 +4,9 @@
 const { endpoint } = require("./local-services");
 
 const means = {
-  today: "wants to hear today's new jobs",
+  today:
+    "wants to get, fetch, see, load or hear jobs, or anything from their job app",
+  open: "wants the job app or job agent itself opened on the screen",
   next: "wants the next item of the list",
   previous: "wants the item before",
   again: "wants to hear the current item again",
@@ -17,15 +19,17 @@ const means = {
   skip: "does not want a job",
   later: "wants to decide about a job another day",
   undo: "wants to take back the last decision",
-  pursuing: "wants to hear the jobs they already chose",
+  pursuing:
+    "asks about jobs they already chose or applied to, or their applications",
   referrals: "wants people who could refer them, maybe at a company",
   message: "wants to hear the drafted message for a person",
   copy: "wants the drafted message copied",
-  mail: "asks about mail from companies",
+  mail: "asks about mail, replies, interviews or offers from companies",
   questions: "asks which questions wait for their answer",
   sources: "asks whether the search or its sources worked",
   refuse: "wants an application or message to be sent or submitted",
-  other: "anything else, also anything about an app, a website or the screen",
+  other:
+    "not about their own job search, or wants something written, explained or done on the screen",
 };
 const schema = {
   type: "object",
@@ -42,7 +46,8 @@ const prompt =
   Object.entries(means)
     .map(([name, text]) => `${name}: ${text}`)
     .join("\n") +
-  "\nIf you are not sure, use other. company and person are names from the " +
+  "\nPeople use any verb and may be short or ungrammatical. If they want jobs " +
+  "and nothing else fits, use today. company and person are names from the " +
   "sentence itself, or empty.";
 
 class Brain {
