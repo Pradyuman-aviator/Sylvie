@@ -79,6 +79,7 @@ async function talk({ direct = false, jobs, speaker, config = {} } = {}) {
         jobs.pause = 5;
       }
       speaker = mouth;
+      brain.request = async () => { throw Error("No Ollama in tests"); };
       bar = pretend;
       visibility = { park: () => false, restore() {}, cancelFocus() {}, review() {} };
       followScreen = async () => {};

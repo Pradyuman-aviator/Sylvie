@@ -243,6 +243,19 @@ test("“find referrals” searches, tells later, and reads and copies messages"
   assert(!JSON.stringify(calls).includes("messaged"));
 });
 
+test("a company written the way it sounds is matched to the one it is", async (t) => {
+  const { say, calls } = await desk(t);
+  assert.match(
+    await say("find me referrals at Razer Pay"),
+    /^I’m looking for people at Razorpay\./,
+  );
+  assert.deepEqual(calls.at(-1), ["POST /referrals", { employer: "Razorpay" }]);
+  assert.match(await say("pursue the Zebre one"), /Web Intern at Zebra/);
+  // A company it doesn't know stays as it was said.
+  await say("find referrals at Umbrella");
+  assert.deepEqual(calls.at(-1)[1], { employer: "Umbrella" });
+});
+
 test("a referral search for the job she just read", async (t) => {
   const { say, calls } = await desk(t);
   assert.match(await say("find referrals"), /^At which company\?/);
@@ -512,6 +525,8 @@ test("the local model only names a command, and only sees the sentence", async (
   });
   const text = "do you know anybody at Stripe who could help me";
   // Without Ollama, the sentence goes on as before.
+  await brain.warm();
+  assert.deepEqual(asked.pop()[1], { model: "qwen3.5:4b", messages: [] });
   assert.equal(await brain.meaning(text), undefined);
   status = 404;
   assert.equal(await brain.meaning(text), undefined);

@@ -4049,6 +4049,7 @@ async function startListening(requested, automatic, again) {
   aloud = true;
   hushed = false;
   if (speaks()) speaker.start().catch(() => {});
+  if (provider() === "ollama" || jobAgent.signedIn) brain.warm();
   driver.beginInput?.();
   guard.access.warm?.();
   waiting = true;

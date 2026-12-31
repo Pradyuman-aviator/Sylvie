@@ -49,6 +49,17 @@ class Brain {
   constructor({ model, request = fetch, patience = 20000 }) {
     Object.assign(this, { model, request, patience });
   }
+  // Loading the model takes much longer than an answer, so it starts when
+  // somebody begins to speak. Without Ollama nothing happens.
+  async warm() {
+    await this.request(endpoint("ollama") + "/api/chat", {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(90000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: this.model(), messages: [] }),
+    }).catch(() => {});
+  }
   // Nothing if it means something else, or if the model isn't there.
   async meaning(text, { open = false, signal } = {}) {
     const limit = AbortSignal.timeout(this.patience);
