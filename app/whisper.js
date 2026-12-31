@@ -7,6 +7,7 @@ const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { wave } = require("./speech");
 const { keepInMemory } = require("./windows-memory");
+const { endWithMe } = require("./windows-children");
 
 // Both Mac builds have one exact file list. The download and package
 // checks select the pinned weights for the target, not the build machine.
@@ -53,7 +54,7 @@ function freePort() {
   });
 }
 
-// Runs a packaged server for as long as Opensky is open. It starts on first
+// Runs a packaged server for as long as Sylvie is open. It starts on first
 // use, and a later request restarts it if it has stopped.
 class PackagedServer {
   constructor(
@@ -65,6 +66,7 @@ class PackagedServer {
       spawn = childProcess.spawn,
       prioritize = os.setPriority,
       keep = keepInMemory,
+      tie = platform === "win32" ? endWithMe : () => {},
       free = () => os.freemem() / os.totalmem(),
       request = fetch,
       timeout = 60000,
@@ -72,7 +74,7 @@ class PackagedServer {
       translated = false,
     } = {},
   ) {
-    Object.assign(this, { dir, platform, arch, spawn, prioritize, keep });
+    Object.assign(this, { dir, platform, arch, spawn, prioritize, keep, tie });
     Object.assign(this, { free, request, timeout });
     // It would run these programs too, but several times slower than its own.
     const own = forArm(list[0]);
@@ -91,7 +93,7 @@ class PackagedServer {
   }
   // Resolves to the address of a server that has already proved it works.
   start() {
-    if (this.closed) return Promise.reject(Error("Opensky is closing."));
+    if (this.closed) return Promise.reject(Error("Sylvie is closing."));
     if (this.url) return Promise.resolve(this.url);
     this.starting ??= this.launch().finally(() => (this.starting = null));
     return this.starting;
@@ -110,21 +112,24 @@ class PackagedServer {
           this.programs = this.programs.slice(1);
       }
     }
-    throw failure ?? Error("Opensky is closing.");
+    throw failure ?? Error("Sylvie is closing.");
   }
   async open(program) {
     const port = await freePort();
-    if (this.closed) throw Error("Opensky is closing.");
+    if (this.closed) throw Error("Sylvie is closing.");
     // Web pages can send requests to a local port, so the path is a secret.
     const path = "/" + randomBytes(16).toString("hex");
     const url = "http://127.0.0.1:" + port + path;
     const child = this.spawn(join(this.dir, program), this.args(port, path), {
       cwd: this.folder(),
       windowsHide: true,
-      // The server exits when this pipe closes, even if Opensky crashes.
       stdio: ["pipe", "ignore", "ignore"],
     });
     this.child = child;
+    // It exits with Sylvie, even if Sylvie crashes.
+    try {
+      if (child.pid) this.tie(child.pid);
+    } catch {}
     this.started(child);
     const controller = new AbortController();
     const exited = new Promise((_, reject) => {
