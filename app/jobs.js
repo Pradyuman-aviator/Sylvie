@@ -57,6 +57,20 @@ function person(people, name) {
     ),
   );
 }
+// “Razer Pay” is how speech recognition may write Razorpay. The nearest name
+// counts only if no other one is as near.
+function nearest(names, heard) {
+  const said = plain(heard);
+  const allowed = said.length > 6 ? 2 : said.length > 3 ? 1 : 0;
+  const near = new Map();
+  for (const name of names) {
+    const away = distance(plain(name), said);
+    if (away <= allowed && !near.has(plain(name)))
+      near.set(plain(name), { name, away });
+  }
+  const [first, second] = [...near.values()].sort((a, b) => a.away - b.away);
+  if (first && first.away !== second?.away) return first.name;
+}
 const fits = {
   strong: "a strong fit on paper",
   good: "a good fit on paper",
@@ -342,6 +356,11 @@ class Jobs {
       );
       found = items.filter(named);
     }
+    if (!found.length) {
+      const known = await this.known(company, signal);
+      if (known && plain(known) !== wanted)
+        return this.pick({ intent, company: known }, signal);
+    }
     if (!found.length)
       return `I can’t find an open job for “${company}” in your Job Agent.`;
     if (found.length > 1) {
@@ -357,6 +376,14 @@ class Jobs {
     const at = this.kind === "jobs" ? this.items.indexOf(found[0]) : -1;
     if (at >= 0) this.at = at;
     return (this.job = found[0]);
+  }
+  // How the Job Agent spells a company they said, if it knows it.
+  async known(company, signal) {
+    const { items } = await this.agent.get("/openings?view=possible", signal);
+    return nearest(
+      items.map(({ opening }) => opening.employer),
+      company,
+    );
   }
   async decide(meant, decision, words, signal) {
     const item = await this.pick(meant, signal);
@@ -487,9 +514,16 @@ class Jobs {
       "/referrals",
       signal,
     );
-    const row = [...searches, ...jobs].find(
-      (one) => plain(one.employer) === plain(employer),
-    );
+    const rows = [...searches, ...jobs];
+    if (company)
+      employer =
+        nearest(
+          rows.map((one) => one.employer),
+          company,
+        ) ??
+        (await this.known(company, signal)) ??
+        company;
+    const row = rows.find((one) => plain(one.employer) === plain(employer));
     if (row?.running) {
       this.watch(row.id);
       return `I’m still looking at ${tidy(row.employer, 60)}. I’ll tell you when I’m done.`;

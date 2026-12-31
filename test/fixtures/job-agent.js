@@ -129,7 +129,7 @@ async function jobAgent(t, change = () => {}) {
         ? { ...data.run, state: "working", answer: null }
         : data.run,
     "GET /openings": (url) => {
-      const q = url.searchParams.get("q")?.toLowerCase();
+      const q = url.searchParams.get("q")?.toLowerCase() ?? "";
       const items =
         url.searchParams.get("view") === "pursuing"
           ? data.more.slice(0, 2)
