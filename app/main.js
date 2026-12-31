@@ -83,6 +83,10 @@ const {
   WhisperUnavailable,
 } = require("./local-services");
 const { WhisperServer } = require("./whisper");
+const { Speaker } = require("./speaker");
+const { question } = require("./controls/question");
+const { refusal, refused: leftToPeople } = require("./controls/cost");
+const { Voice, Barge } = require("./voice");
 const { Wake } = require("./wake");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, OpenRouterText, catalog } = require("./openrouter");
@@ -316,6 +320,34 @@ function packagedWhisper() {
   whisper = server;
   usePackagedWhisper(server, () => setUpBefore(config));
 }
+// She answers out loud when somebody spoke to her. What they typed stays silent.
+let speaker = null,
+  aloud = false,
+  // They spoke over her. A “stop” then only means her voice.
+  hushed = false;
+function packagedSpeaker() {
+  if (!windows) return;
+  const server = new Speaker(packagedPrograms("speech"));
+  if (server.available()) speaker = server;
+}
+const speaks = () => !!speaker && config.speaks !== false;
+const sylvie = new Voice({
+  make: (sentence, signal) => speaker.make(sentence, signal),
+  play: (part) => ui("speak", { ...part, effect: config.effect }),
+  hush: () => ui("hush"),
+  ended: () => settle(),
+  // The words are in the bar.
+  failed: (error) => console.warn("Voice: " + error.message),
+});
+const barge = new Barge(() => {
+  hushed = sylvie.stop();
+});
+const speak = (text) => speaks() && text && sylvie.say(text);
+// The words of a message, for the ear.
+function outLoud(kind, data) {
+  if (kind === "notice") return [data.title, data.text].join(".\n");
+  if (["reply", "note", "paused", "missed"].includes(kind)) return data;
+}
 let config = {},
   configPath,
   shortcut,
@@ -360,6 +392,7 @@ function end(kind, data) {
     kind,
     ...(kind === "notice" ? { notice: data } : { text: data }),
   });
+  if (aloud) speak(outLoud(kind, data));
   // The practice in setup moves on when a request has worked.
   setup?.ended(kind);
 }
@@ -406,6 +439,10 @@ function problem(message) {
   if (original === "Action cancelled") {
     if (!answered || answered.why === "stop") return;
     return end("notice", unanswered(answered.why, answered.effect, tr));
+  }
+  if (original === refusal) {
+    request = undefined;
+    return end("reply", tr(refusal));
   }
   if (original === "Paused · You took control")
     return end("paused", tr("Paused. You took over."));
@@ -630,6 +667,7 @@ function topFrame() {
 }
 const guard = new Guard({
   access: platformAccess(),
+  refuses: leftToPeople,
   scope: windowOnly,
   scrollChanged: scrollCheck(nativeImage),
   lag: windows ? pictureLag : 0,
@@ -697,6 +735,9 @@ const guard = new Guard({
       : !driver.gnome;
     if (proposal.signal.aborted) return false;
     const front = mac ? keepFront({ read: frontApp, delay }) : null;
+    // She reads the question out, but never the answer that allows it.
+    if (spoken && aloud)
+      speak(question(proposal, tr).title + "\nThe answer is on the screen.");
     let allowed;
     try {
       allowed = await approve(proposal, tr, {
@@ -712,6 +753,7 @@ const guard = new Guard({
         listen: spoken ? listenForAnswer : undefined,
         onEnd: (why, question) => {
           answered = { why, question, effect: proposal.kind };
+          sylvie.stop();
         },
         onStop: () => stop(),
         onVisible: (visible) => {
@@ -878,7 +920,8 @@ async function awaken() {
 // for “Hey Sylvie” again, unless there's still something to answer.
 function settle() {
   clearTimeout(settleTimer);
-  if (!called) return;
+  // It starts to count when she has finished speaking.
+  if (!called || sylvie.speaking) return;
   settleTimer = setTimeout(() => {
     if (!called || !voice || busy || reviewing()) return;
     if (offers.length || naming || numbers.active) return;
@@ -1032,6 +1075,10 @@ function settings() {
       direct: hearsDirectly(),
     }),
     packagedVoice: !!whisper,
+    canSpeak: !!speaker,
+    speaks: config.speaks !== false,
+    effect: config.effect || "plain",
+    humour: config.humour !== false,
     wake: !!config.wake,
     waits: (earOpen = waits()),
     onboarded: !!config.onboarded,
@@ -1067,6 +1114,7 @@ function refreshSettings() {
   if (!voice && !busy) presence?.setToolTip(restingTip());
   // Its first words shouldn't have to wait for the speech program.
   if (earOpen) whisper.start().catch(() => {});
+  if (earOpen && speaks()) speaker.start().catch(() => {});
   ui("prefs", data);
   setup?.send("prefs", data);
 }
@@ -2109,6 +2157,7 @@ function takeConversation() {
   if (last?.ai === chosenAI() && Date.now() < last.until) return last.past;
 }
 function stop(message = "", { listen = false } = {}) {
+  sylvie.stop();
   const again = listen && goesOn(message);
   const blocked = message && guard.blocked && guard.reason;
   windowOnly.clear();
@@ -3551,6 +3600,16 @@ function connect() {
     // Only current, final local transcripts reach this hook. Consume Stop
     // before remembering a request, running a workflow or taking a picture.
     workflow: (text) => {
+      const quiet = () => {
+        finish("", "missed");
+        return new Promise(() => {});
+      };
+      // The microphone picked up her own voice.
+      if (sylvie.echoes(text)) return quiet();
+      const interruptedHer = hushed;
+      hushed = false;
+      if (interruptedHer && spokenStop(text) && !stopsListening(text))
+        return quiet();
       if (spokenStop(text)) {
         if (!interrupted || stopsListening(text)) {
           stop();
@@ -3716,6 +3775,8 @@ function connect() {
       if (request && hearsDirectly() && (text === "Listening…" || !busy))
         request = undefined;
       if (text === "Listening…") {
+        // She was about to say something, and they went on.
+        if (sylvie.stop()) hushed = true;
         // New speech interrupts the previous task before it can finish and
         // return the bar. Restore it without taking the keyboard back.
         handBack();
@@ -3830,12 +3891,22 @@ ipcMain.on("audio", (_, bytes) => {
   if (setup?.trial) return setup.audio(bytes);
   if (!voice) return;
   // While a question is open, nothing said reaches the AI.
-  if (reviewing()) answer?.audio(bytes);
-  else if (live)
-    for (const part of wake.follow(bytes, live.rate || 24000)) live.audio(part);
+  if (reviewing()) {
+    for (const block of barge.push(bytes, sylvie.speaking, true))
+      answer?.audio(block);
+    return;
+  }
+  for (const block of barge.push(bytes, sylvie.sounding))
+    if (live)
+      for (const part of wake.follow(block, live.rate || 24000))
+        live.audio(part);
 });
 ipcMain.on("wake", (event, bytes) => {
-  if (event.sender === bar?.webContents && earOpen) wake.push(bytes);
+  if (event.sender !== bar?.webContents || !earOpen) return;
+  for (const block of barge.push(bytes, sylvie.sounding)) wake.push(block);
+});
+ipcMain.on("spoken", (event, id) => {
+  if (fromBar(event)) sylvie.played(id);
 });
 ipcMain.handle("voice", async (event, automatic = false, trialId) => {
   if (event.sender !== bar?.webContents) return;
@@ -3901,6 +3972,9 @@ async function startListening(requested, automatic, again) {
     offers = [];
   }
   heard = false;
+  aloud = true;
+  hushed = false;
+  if (speaks()) speaker.start().catch(() => {});
   driver.beginInput?.();
   guard.access.warm?.();
   waiting = true;
@@ -4112,7 +4186,9 @@ async function runBrowser(command) {
             ? await driver.approvalKeys(signal).catch(() => false)
             : !driver.gnome;
           if (!check()) return false;
-          const accepted = await approve(browserProposal(control), tr, {
+          const proposal = browserProposal(control);
+          if (leftToPeople(proposal.kind, proposal.item)) throw Error(refusal);
+          const accepted = await approve(proposal, tr, {
             locale,
             display: primary(),
             anchor: layout.anchor(),
@@ -4132,6 +4208,7 @@ async function runBrowser(command) {
     if (token === epoch && !signal.aborted) finish(tr("Done"));
   } catch (error) {
     if (token !== epoch || signal.aborted) return;
+    if (error?.message === refusal) return finish(tr(refusal), "reply");
     finish(
       tr(browserMessage(error?.code)),
       error?.code === "cancelled" ? "note" : "reply",
@@ -4291,6 +4368,8 @@ ipcMain.on("naming", (event, on) => {
 ipcMain.on("command", (event, input, editor) => {
   if (!fromBar(event) || typeof input !== "string") return;
   if (!input.trim()) return;
+  aloud = false;
+  sylvie.stop();
   if (waylandOnly) return waylandCommand(event, input);
   if (settingsCommand(input)) return choose("settings");
   const handled = manageLearning(input, editor);
@@ -4541,6 +4620,7 @@ function cleanup() {
   auth?.close();
   auth = null;
   whisper?.close();
+  speaker?.close();
   onDevice?.close();
   setup?.close();
 }
@@ -4585,6 +4665,7 @@ else
       }
     }
     packagedWhisper();
+    packagedSpeaker();
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));
     // Voice works with every model here. Keep the choice of anyone who made one.
     if (whisper) config = { localVoice: true, ...config };

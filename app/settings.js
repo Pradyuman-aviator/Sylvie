@@ -197,6 +197,35 @@ function checkButton(label) {
   button.disabled = checking;
   return button;
 }
+// Her own voice, for answers to somebody who spoke to her.
+const speaking = () => [
+  toggles(
+    tr("Answer out loud"),
+    tr("When you speak to Sylvie, she speaks back"),
+    prefs.speaks,
+    attempt((on) => set("speaks", on)),
+  ),
+  prefs.speaks &&
+    row(
+      tr("Her sound"),
+      "",
+      segments(
+        tr("Her sound"),
+        [
+          ["plain", tr("Plain")],
+          ["earpiece", tr("Earpiece")],
+        ],
+        prefs.effect,
+        attempt((value) => set("effect", value)),
+      ),
+    ),
+  toggles(
+    tr("Humour"),
+    tr("A dry line now and then, never about bad news"),
+    prefs.humour,
+    attempt((on) => set("humour", on)),
+  ),
+];
 const pages = {
   main() {
     const off = accessRows().some((r) => r.off);
@@ -467,6 +496,7 @@ const pages = {
           prefs.wake,
           attempt((on) => set("wake", on)),
         ),
+      ...(prefs.voice && prefs.canSpeak ? speaking() : []),
       ...[hearing()].flat(),
     ];
   },

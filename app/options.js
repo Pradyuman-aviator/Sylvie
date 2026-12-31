@@ -9,6 +9,10 @@ const options = {
   autoListen: flag,
   wake: flag,
   localVoice: flag,
+  // She says her answers out loud, how that sounds, and whether she jokes.
+  speaks: flag,
+  effect: (value) => ["plain", "earpiece"].includes(value),
+  humour: flag,
   slow: flag,
   shareControls: flag,
   oneWindow: flag,

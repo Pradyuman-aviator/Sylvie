@@ -1,4 +1,15 @@
 const korean = {
+  "Sylvie never presses Send or Submit. That part is yours.":
+    "Sylvie는 보내기나 제출을 누르지 않습니다. 그 단계는 직접 하세요.",
+  "Answer out loud": "소리 내어 답하기",
+  "When you speak to Sylvie, she speaks back":
+    "Sylvie에게 말하면 말로 답합니다",
+  "Her sound": "목소리 느낌",
+  Plain: "기본",
+  Earpiece: "이어폰",
+  Humour: "유머",
+  "A dry line now and then, never about bad news":
+    "가끔 농담을 합니다. 나쁜 소식에는 하지 않습니다",
   "Paused · Open the app in Wayland mode to type.":
     "일시 정지 · 입력하려면 앱을 Wayland 모드로 여세요.",
   "Sylvie checks one picture of your screen on this computer, then discards it.":
@@ -1080,6 +1091,17 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "Sylvie never presses Send or Submit. That part is yours.":
+    "Sylvie 从不点击“发送”或“提交”。这一步由你来完成。",
+  "Answer out loud": "语音回答",
+  "When you speak to Sylvie, she speaks back":
+    "对 Sylvie 说话时，她会用语音回答",
+  "Her sound": "声音效果",
+  Plain: "原声",
+  Earpiece: "耳机",
+  Humour: "幽默",
+  "A dry line now and then, never about bad news":
+    "偶尔开个玩笑，但不会拿坏消息开玩笑",
   "Paused · Open the app in Wayland mode to type.":
     "已暂停 · 请以 Wayland 模式打开应用以便输入。",
   "Sylvie checks one picture of your screen on this computer, then discards it.":
@@ -2109,6 +2131,17 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "Sylvie never presses Send or Submit. That part is yours.":
+    "Sylvie 從不按下「傳送」或「提交」。這一步由你來完成。",
+  "Answer out loud": "語音回答",
+  "When you speak to Sylvie, she speaks back":
+    "對 Sylvie 說話時，她會用語音回答",
+  "Her sound": "聲音效果",
+  Plain: "原聲",
+  Earpiece: "耳機",
+  Humour: "幽默",
+  "A dry line now and then, never about bad news":
+    "偶爾開個玩笑，但不會拿壞消息開玩笑",
   "Paused · Open the app in Wayland mode to type.":
     "已暫停 · 請以 Wayland 模式開啟應用程式以便輸入。",
   "Sylvie checks one picture of your screen on this computer, then discards it.":

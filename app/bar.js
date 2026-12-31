@@ -717,6 +717,65 @@ document.onkeydown = (e) => {
     refresh();
   } else sky.send("hide");
 };
+// Her voice. Sentences play one after the other, with a breath in between. The
+// main process hears about the end of each one, also if it couldn't be played.
+let speakers,
+  speech = Promise.resolve(),
+  spokenTurn = 0,
+  sounding;
+function route(source, effect) {
+  if (effect !== "earpiece") return source.connect(speakers.destination);
+  // Like a voice in a small earpiece: no bass, a little edge.
+  const low = new BiquadFilterNode(speakers, {
+    type: "highpass",
+    frequency: 320,
+  });
+  const high = new BiquadFilterNode(speakers, {
+    type: "lowpass",
+    frequency: 3800,
+  });
+  const edge = new BiquadFilterNode(speakers, {
+    type: "peaking",
+    frequency: 2200,
+    gain: 5,
+  });
+  const even = new DynamicsCompressorNode(speakers, { threshold: -28 });
+  const gain = new GainNode(speakers, { gain: 1.25 });
+  [low, high, edge, even, gain, speakers.destination].reduce(
+    (from, to) => from.connect(to),
+    source,
+  );
+}
+function speakPart({ id, audio, pause, effect }) {
+  const turn = spokenTurn;
+  const sound = (async () => {
+    speakers ??= new AudioContext();
+    return speakers.decodeAudioData(new Uint8Array(audio).slice().buffer);
+  })();
+  sound.catch(() => {});
+  speech = speech
+    .then(async () => {
+      const buffer = await sound;
+      if (turn !== spokenTurn) return;
+      await speakers.resume();
+      const source = new AudioBufferSourceNode(speakers, { buffer });
+      route(source, effect);
+      sounding = source;
+      await new Promise((done) => {
+        source.onended = done;
+        source.start();
+      });
+      if (turn === spokenTurn && pause)
+        await new Promise((done) => setTimeout(done, pause));
+    })
+    .catch(() => {})
+    .then(() => turn === spokenTurn && sky.send("spoken", id));
+}
+function hush() {
+  spokenTurn++;
+  sounding?.stop();
+  sounding = null;
+}
 const screenCancelled = Error("Cancelled");
 const refused =
   "Sylvie couldn’t see the screen. Check screen capture in Windows Settings.";
@@ -1011,6 +1070,12 @@ sky.on("ui", async (name, data) => {
       if (mode === "waiting" || mode === "recording") break;
       if (voice) waiting = false;
       show("working", data);
+      break;
+    case "speak":
+      speakPart(data);
+      break;
+    case "hush":
+      hush();
       break;
     case "listening":
       if (voice) show("listening");

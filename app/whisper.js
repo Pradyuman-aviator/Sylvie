@@ -124,6 +124,7 @@ class PackagedServer {
       cwd: this.folder(),
       windowsHide: true,
       stdio: ["pipe", "ignore", "ignore"],
+      ...(this.env && { env: this.env }),
     });
     this.child = child;
     // It exits with Sylvie, even if Sylvie crashes.

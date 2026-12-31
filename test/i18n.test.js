@@ -226,6 +226,7 @@ test("an error somebody can read as written is translated", () => {
     "The X server can't tell.",
     "The X server closed the connection.",
     "The server stopped.",
+    "The voice returned no sound.",
     "Too slow",
     "Typing only.",
     "Unknown Linux application",
